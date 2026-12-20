@@ -1,276 +1,531 @@
+/**
+ * Akdağ Piliç Orhangazi
+ * Scroll-Driven 3D Fly-Through Motoru (Copperline Koreografisi)
+ * + 3D Bakır Perspektif Koridor Canvas'ı
+ * + React Bits (SpotlightCard & Magnet)
+ * + WhatsApp Fiyat Teklifi, Filtreleme, Accordion & Mobil Menü
+ */
+
 (() => {
   'use strict';
 
-  const menuButton = document.querySelector('.menu-toggle');
-  const menu = document.querySelector('#site-menu');
-  function closeMenu() {
-    menu.classList.remove('is-open');
-    menuButton.setAttribute('aria-expanded', 'false');
-  }
-  menuButton.addEventListener('click', () => {
-    const open = menu.classList.toggle('is-open');
-    menuButton.setAttribute('aria-expanded', String(open));
-  });
-  menu.addEventListener('click', event => {
-    if (event.target.closest('a')) closeMenu();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
-  });
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const form = document.querySelector('#contact-form');
-  document.querySelectorAll('[data-product]').forEach(link => {
-    link.addEventListener('click', () => {
-      form.elements.message.value = link.dataset.product + ' için fiyat teklifi istiyorum.';
+  /* =================================================================== */
+  /* 1. YARDIMCI MATEMATİK & EASING (Copperline Referans Sistemi)        */
+  /* =================================================================== */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lin = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const easeIn = x => x * x * x;
+  const easeIO = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  const REEL = 9.8;
+
+  /* =================================================================== */
+  /* 2. SAHNE ÖLÇEKLENDİRME (1600×900 cover-fit + visible-frame clamp)   */
+  /* =================================================================== */
+  const stage = $('stage');
+  const scene = $('scene');
+  const plans = $('plans');
+  const bgHero = $('bgHero');
+  const bgRack = $('bgRack');
+  const tunnelCanvas = $('bgTunnelCanvas');
+  const tctx = tunnelCanvas ? tunnelCanvas.getContext('2d') : null;
+  const siteNav = $('siteNav');
+  const scrollProgress = $('scroll-progress');
+  const scrollCue = $('scrollCue');
+  const track = $('track');
+  const details = $('details');
+
+  const hero = $('hero');
+  const signA = $('signA');
+  const signB = $('signB');
+  const wall = $('wall');
+  const zone = $('zone');
+  const planEls = plans ? Array.from(plans.children) : [];
+  const over = $('over');
+  const s1 = $('s1');
+  const s2 = $('s2');
+  const arrows = $('arrows');
+  const dots = $('dots');
+
+  let S = 1;
+  let VX0 = 0;
+  let VW = 1600;
+  let narrow = false;
+  let cw = 0;
+  let ch = 0;
+
+  const fx = (x, w, pad = 24) => Math.min(Math.max(x, VX0 + pad), VX0 + VW - w - pad);
+
+  function layout() {
+    S = Math.max(window.innerWidth / 1600, window.innerHeight / 900);
+    VW = window.innerWidth / S;
+    VX0 = 800 - VW / 2;
+    narrow = VW < 760;
+
+    if (plans) plans.classList.toggle('tight', VW < 560);
+    if (scene) {
+      const tr = `translate(${-800 * S}px, ${-450 * S}px) scale(${S})`;
+      scene.style.webkitTransform = tr;
+      scene.style.transform = tr;
+    }
+
+    if (tunnelCanvas && tctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      tunnelCanvas.width = Math.round(cw * dpr);
+      tunnelCanvas.height = Math.round(ch * dpr);
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  window.addEventListener('resize', layout);
+  layout();
+
+  /* =================================================================== */
+  /* 3. 3D BAKIR/ESPRESSO PERSPEKTİF KORİDOR CANVAS'I                    */
+  /* =================================================================== */
+  const particles = Array.from({ length: 42 }, (_, i) => ({
+    angle: (i / 42) * Math.PI * 2 + (i % 5) * 0.4,
+    radius: 0.25 + ((i * 37) % 100) / 140,
+    z: ((i * 19) % 100) / 100,
+    size: 1.1 + ((i * 13) % 10) / 5
+  }));
+
+  function drawTunnel(T, turn) {
+    if (!tctx || !cw || !ch) return;
+    tctx.clearRect(0, 0, cw, ch);
+
+    // Ufuk noktası: kamera koridorda ilerlerken hafif sola dönünce sağa kayar
+    const vpX = cw * 0.5 + turn * cw * 0.22;
+    const vpY = ch * 0.51 - lin(T, 7.6, 8.6) * ch * 0.12;
+    const fly = T * 0.42; // İleri hareket hızı
+    const ringCount = 9;
+
+    // Bakır koridor tavan ve yan ışık şeritleri (perspektif)
+    tctx.save();
+    for (let i = 0; i < ringCount; i++) {
+      let z = ((i / ringCount) + fly * 0.5) % 1;
+      // Kameraya yaklaştıkça katlanarak büyüsün
+      const depth = Math.pow(z, 2.25);
+      const rw = cw * 0.08 + depth * cw * 1.45;
+      const rh = ch * 0.05 + depth * ch * 1.18;
+      const alpha = Math.sin(z * Math.PI) * 0.34 * (1 - lin(T, 7.6, 8.8) * 0.55);
+
+      if (alpha <= 0.005) continue;
+
+      tctx.strokeStyle = `rgba(232, 180, 138, ${alpha.toFixed(3)})`;
+      tctx.lineWidth = 0.8 + depth * 2.2;
+      tctx.beginPath();
+      tctx.rect(vpX - rw / 2, vpY - rh / 2, rw, rh);
+      tctx.stroke();
+
+      // Üst bakır ışık çubuğu vurgusu
+      tctx.strokeStyle = `rgba(255, 224, 190, ${(alpha * 1.35).toFixed(3)})`;
+      tctx.lineWidth = 1 + depth * 2.6;
+      tctx.beginPath();
+      tctx.moveTo(vpX - rw * 0.24, vpY - rh / 2);
+      tctx.lineTo(vpX + rw * 0.24, vpY - rh / 2);
+      tctx.stroke();
+    }
+
+    // Dört köşeden ufuk noktasına giden kılavuz çizgiler
+    const rayAlpha = 0.18 * (1 - lin(T, 7.5, 8.6) * 0.5);
+    tctx.strokeStyle = `rgba(192, 107, 53, ${rayAlpha.toFixed(3)})`;
+    tctx.lineWidth = 1;
+    const corners = [
+      [0, 0],
+      [cw, 0],
+      [cw, ch],
+      [0, ch],
+      [cw * 0.22, 0],
+      [cw * 0.78, 0]
+    ];
+    for (const [cx, cy] of corners) {
+      tctx.beginPath();
+      tctx.moveTo(cx, cy);
+      tctx.lineTo(vpX, vpY);
+      tctx.stroke();
+    }
+
+    // Süzülen sıcak köz / altın toz parçacıkları
+    for (const pt of particles) {
+      const z = (pt.z + fly * 0.35) % 1;
+      const depth = Math.pow(z, 2.0);
+      const px = vpX + Math.cos(pt.angle + T * 0.08) * pt.radius * cw * depth * 0.85;
+      const py = vpY + Math.sin(pt.angle + T * 0.06) * pt.radius * ch * depth * 0.75;
+      const alpha = Math.sin(z * Math.PI) * 0.55;
+      if (alpha <= 0.02) continue;
+
+      tctx.fillStyle = `rgba(232, 180, 138, ${alpha.toFixed(3)})`;
+      tctx.beginPath();
+      tctx.arc(px, py, pt.size * (0.5 + depth * 1.4), 0, Math.PI * 2);
+      tctx.fill();
+    }
+
+    tctx.restore();
+  }
+
+  /* =================================================================== */
+  /* 4. SAHNE YERLEŞTİRME (Tabelalar, Duvar, Cam Kart, Ürün Yelpazesi)   */
+  /* =================================================================== */
+  const VP = { x: 800, y: 455 };
+  let turn = 0;
+
+  function placeSign(el, q, off, base, fadeIn) {
+    if (!el) return;
+    const s = 1 / Math.max(0.06, 1 - q);
+    const x = VP.x + turn * 900 + off.x * s;
+    const y = VP.y + off.y * s;
+    const blur = Math.max(0, s - 2.6) * 1.6;
+    const op = clamp(fadeIn) * (1 - lin(s, 5.5, 9));
+    el.style.fontSize = base + 'px';
+    const tr = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+    el.style.webkitTransform = tr;
+    el.style.transform = tr;
+    el.style.filter = blur > 0.05 ? `blur(${blur / s}px)` : 'none';
+    el.style.opacity = op;
+    el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+  }
+
+  function show(el, op, extra = '', blur = 0) {
+    if (!el) return;
+    el.style.opacity = op;
+    el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+    el.style.filter = blur > 0.05 ? `blur(${blur}px)` : 'none';
+    if (extra) {
+      el.style.webkitTransform = extra;
+      el.style.transform = extra;
+    }
+  }
+
+  /* Slayt kontrolü (#over) */
+  let slideManual = null;
+  let slideMix = 0;
+
+  function setDots(n) {
+    if (!dots) return;
+    Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i === n));
+  }
+
+  const prevBtn = $('prev');
+  const nextBtn = $('next');
+  if (nextBtn) nextBtn.addEventListener('click', () => { slideManual = 1; });
+  if (prevBtn) prevBtn.addEventListener('click', () => { slideManual = 0; });
+  if (dots) {
+    Array.from(dots.children).forEach((btn, idx) => {
+      btn.addEventListener('click', () => { slideManual = idx; });
     });
-  });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const message = [
-      'Merhaba Akdağ Piliç, toptan fiyat teklifi almak istiyorum.',
-      'Ad / Firma: ' + data.get('name'),
-      'Telefon: ' + data.get('phone'),
-      'Teslimat: ' + data.get('district'),
-      'Ürün ve miktar: ' + (data.get('message') || 'Belirtilmedi')
-    ].join('\n');
-    const url = 'https://wa.me/902245730000?text=' + encodeURIComponent(message);
-    document.querySelector('#form-feedback').textContent = 'WhatsApp bağlantısını açmak için aşağıdaki bağlantıyı kullanabilirsiniz.';
-    const feedback = document.querySelector('#form-feedback');
-    const fallback = document.createElement('a');
-    fallback.href = url;
-    fallback.target = '_blank';
-    fallback.rel = 'noopener noreferrer';
-    fallback.textContent = ' WhatsApp’ı aç';
-    feedback.appendChild(fallback);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-
-  const canvas = document.querySelector('#chicken-model');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
-  const stage = canvas.parentElement;
-  const runway = document.querySelector('#hero-runway');
-  const angleLabel = document.querySelector('#angle-label');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
-    || window.matchMedia('(pointer: coarse)').matches;
-  const faces = [];
-  const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
-  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
-  const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  const unit = a => {
-    const n = Math.hypot(...a) || 1;
-    return a.map(v => v/n);
-  };
-  function face(points, color, center) {
-    let normal = unit(cross(sub(points[1], points[0]), sub(points[2], points[0])));
-    const middle = [0, 0, 0];
-    points.forEach(p => p.forEach((v, i) => { middle[i] += v / points.length; }));
-    if (dot(normal, sub(middle, center)) < 0) normal = normal.map(v => -v);
-    faces.push({ points, normal, color });
-  }
-  function ellipsoid(center, radii, color, tilt = 0, lon = 12, lat = 8) {
-    if (lowPower) {
-      lon = Math.max(7, Math.round(lon * .75));
-      lat = Math.max(4, Math.round(lat * .75));
-    }
-    const c = Math.cos(tilt), s = Math.sin(tilt);
-    function point(i, j) {
-      const a = i * Math.PI * 2 / lon;
-      const b = -Math.PI/2 + j * Math.PI / lat;
-      const x = radii[0]*Math.cos(b)*Math.cos(a);
-      const y = radii[1]*Math.sin(b);
-      const z = radii[2]*Math.cos(b)*Math.sin(a);
-      return [center[0]+x*c-y*s, center[1]+x*s+y*c, center[2]+z];
-    }
-    for (let j=0; j<lat; j++) for (let i=0; i<lon; i++) {
-      // Triangular caps avoid degenerate faces at the poles.
-      const p = j === 0
-        ? [point(i, 0), point(i+1, 1), point(i, 1)]
-        : j === lat-1
-          ? [point(i, j), point(i+1, j), point(i, lat)]
-          : [point(i, j), point(i+1, j), point(i+1, j+1), point(i, j+1)];
-      face(p, color, center);
-    }
-  }
-  function tube(a, b, ra, rb, color, sides = 8) {
-    if (lowPower) sides = Math.min(sides, 14);
-    const axis = unit(sub(b, a));
-    const u = unit(cross(axis, Math.abs(axis[1]) < .9 ? [0,1,0] : [1,0,0]));
-    const v = cross(axis, u);
-    const center = a.map((n, i) => (n+b[i])/2);
-    function ring(p, r, i) {
-      const t = i * Math.PI * 2 / sides;
-      return p.map((n, j) => n + r*(u[j]*Math.cos(t)+v[j]*Math.sin(t)));
-    }
-    const low = [], high = [];
-    for (let i=0; i<sides; i++) {
-      low.push(ring(a, ra, i));
-      high.push(ring(b, rb, i));
-    }
-    for (let i=0; i<sides; i++) {
-      const n = (i+1)%sides;
-      face([low[i], low[n], high[n], high[i]], color, center);
-    }
-    face(low, color, center);
-    if (rb > 0) face(high, color, center);
   }
 
-  const cream = [240, 207, 143], light = [255, 229, 166];
-  const gold = [225, 158, 67], red = [204, 68, 44];
-  // A small, faceted display plinth.
-  tube([0,-1.34,0], [0,-1.15,0], 1.23, 1.23, [160, 76, 42], 32);
-  tube([0,-1.15,0], [0,-1.08,0], 1.23, 1.16, [223, 133, 65], 32);
-  // Tail feathers, arranged behind the body.
-  [
-    [-1.02,.41,-.31,-.68], [-1.12,.51,-.14,-.90],
-    [-1.17,.52,.05,-1.05], [-1.09,.39,.23,-.82],
-    [-.99,.25,.36,-.55]
-  ].forEach((p, i) => {
-    ellipsoid([p[0],p[1],p[2]], [.61,.18,.16],
-      i%2 ? [79,130,98] : [54,105,83], p[3], 10, 6);
-  });
-  // Legs and toes.
-  [-.23,.23].forEach(z => {
-    tube([-.12,-.42,z],[-.08,-.91,z],.075,.057,gold);
-    tube([-.08,-.91,z],[.12,-1.055,z],.057,.045,gold);
-    [-.15,0,.15].forEach(d => {
-      tube([.10,-1.055,z],[.36,-1.06,z+d],.042,.012,gold,6);
+  /* =================================================================== */
+  /* 5. ANA SCROLL -> REEL TIME `T` DÖNGÜSÜ                              */
+  /* =================================================================== */
+  let target = 0;
+  let p = 0;
+  let stageFade = 1;
+  let isPastStage = false;
+  let last = performance.now();
+
+  function readScroll() {
+    const sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const totalScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+    // Üst genel ilerleme çubuğu
+    if (scrollProgress) {
+      scrollProgress.style.width = `${clamp(sy / totalScroll) * 100}%`;
+    }
+
+    // Nav arka planı
+    if (siteNav) {
+      siteNav.classList.toggle('scrolled', sy > 40);
+    }
+
+    // Fly-through track ilerlemesi (0 .. 1)
+    const trackMax = track ? Math.max(1, track.offsetHeight - window.innerHeight) : window.innerHeight * 6;
+    target = clamp(sy / trackMax, 0, 1);
+
+    // Detay bölümüne geçildiğinde sabit sahneyi yumuşakça gizle
+    if (details) {
+      const dTop = details.getBoundingClientRect().top;
+      const vh = window.innerHeight;
+      isPastStage = dTop <= 2;
+      stageFade = isPastStage ? 0 : clamp(dTop / (vh * 0.8), 0, 1);
+      if (stage) {
+        stage.classList.toggle('is-past', isPastStage);
+        stage.style.opacity = stageFade.toFixed(3);
+      }
+      if (scrollCue) {
+        scrollCue.style.visibility = isPastStage ? 'hidden' : 'visible';
+      }
+    }
+  }
+
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
+  p = target;
+
+  function render(T) {
+    turn = easeIO(lin(T, 2.8, 4.3));
+
+    // Arka plan fotoğraf hareketi & crossfade
+    if (bgHero) {
+      const hScale = 1.04 + lin(T, 0, 4.8) * 0.24;
+      const hPanX = -turn * 4.5;
+      const hOp = 1 - lin(T, 3.2, 4.8) * 0.78;
+      bgHero.style.webkitTransform = `translate(-50%, -50%) translateX(${hPanX}%) scale(${hScale.toFixed(3)})`;
+      bgHero.style.transform = `translate(-50%, -50%) translateX(${hPanX}%) scale(${hScale.toFixed(3)})`;
+      bgHero.style.opacity = Math.max(0.18, hOp).toFixed(3);
+    }
+
+    if (bgRack) {
+      const rIn = lin(T, 3.0, 4.6);
+      const rScale = 1.18 - lin(T, 4.5, 9.8) * 0.14;
+      const rOp = rIn * (0.58 + lin(T, 7.6, 8.8) * 0.18);
+      bgRack.style.webkitTransform = `translate(-50%, -50%) scale(${rScale.toFixed(3)})`;
+      bgRack.style.transform = `translate(-50%, -50%) scale(${rScale.toFixed(3)})`;
+      bgRack.style.opacity = rOp.toFixed(3);
+    }
+
+    // 3D bakır perspektif koridor canvas çizimi
+    drawTunnel(T, turn);
+
+    // Kaydır ipucu (hemen başta görünür, ilk hareketle solar)
+    if (scrollCue) {
+      scrollCue.style.opacity = (1 - lin(T, 0.15, 0.75)).toFixed(2);
+    }
+
+    // Hero başlık: kamera içinden geçer (0.25–1.2 s)
+    const h = easeIn(lin(T, 0.25, 1.2));
+    show(
+      hero,
+      (1 - lin(T, 0.7, 1.2)) * stageFade,
+      `translate(${(-h * 240 * S).toFixed(1)}px, ${(h * 130 * S).toFixed(1)}px) scale(${(1 + h * 0.85).toFixed(3)})`,
+      h * 14
+    );
+
+    // Perspektif asılı tabelalar
+    placeSign(signA, easeIn(lin(T, 0, 1.65)) * 0.93, { x: 0, y: -70 }, 34, 1);
+    placeSign(signB, mix(-1.4, 0.93, easeIn(lin(T, 1.5, 3.4))), { x: 0, y: -60 }, 30, lin(T, 1.5, 1.9));
+
+    // Duvar sloganı ("Taze / kesim.")
+    const wIn = easeOut(lin(T, 3.3, 4.2));
+    const wOut = easeIn(lin(T, 6.0, 6.6));
+    if (wall) {
+      wall.style.fontSize = '82px';
+      show(
+        wall,
+        wIn * (1 - wOut) * 0.92,
+        `translate(${(fx(1040, wall.offsetWidth || 300) - wOut * 420 + (1 - wIn) * 260).toFixed(1)}px, 175px) perspective(900px) rotateY(-10deg)`,
+        (1 - wIn) * 6 + wOut * 8
+      );
+    }
+
+    // Cam kalite / soğuk zincir kartı (#zone)
+    const zIn = easeOut(lin(T, 3.95, 4.3));
+    const zOut = lin(T, 5.95, 6.3);
+    if (zone) {
+      show(
+        zone,
+        zIn * (1 - zOut),
+        `translate(${(fx(170, 355) - zOut * 160).toFixed(1)}px, ${narrow ? 390 : 320}px) perspective(1000px) rotateY(16deg) scale(${(0.94 + 0.06 * zIn).toFixed(3)})`,
+        (1 - zIn) * 10 + zOut * 12
+      );
+      zone.style.pointerEvents = zIn * (1 - zOut) > 0.5 ? 'auto' : 'none';
+    }
+
+    // 3 ürün kartı yelpazesi (#plans)
+    if (plans && planEls.length === 3) {
+      const pOut = easeIn(lin(T, 7.35, 7.95));
+      const pw = plans.classList.contains('tight') ? 440 : 716;
+      const pfit = Math.min(1, (VW - 90) / pw);
+      const pTr = `translate(${(fx(240, pw * pfit, 20) - pOut * 40).toFixed(1)}px, ${(250 + pOut * 60 + (1 - pfit) * 120).toFixed(1)}px) scale(${(pfit * (1 - pOut * 0.45)).toFixed(3)})`;
+      plans.style.webkitTransform = pTr;
+      plans.style.transform = pTr;
+      plans.style.transformOrigin = '0 100%';
+
+      [6.15, 6.35, 6.75].forEach((t0, i) => {
+        const k = easeOut(lin(T, t0, t0 + 0.3));
+        const el = planEls[i];
+        const sc = [0.82, 0.91, 1][i];
+        show(
+          el,
+          k * (1 - lin(T, 7.6, 7.95)),
+          `perspective(1200px) rotateY(-14deg) translateY(${((1 - k) * 32).toFixed(1)}px) scale(${sc})`,
+          (1 - k) * 12
+        );
+      });
+
+      plans.style.pointerEvents = T > 6.4 && T < 7.4 ? 'auto' : 'none';
+      if (T < 6.4 || T > 7.4) planEls[2].classList.remove('lift');
+    }
+
+    // Genel bakış slaytları (#s1: Trendyol/Yemeksepeti/Getir, #s2: Teklif)
+    const oIn = easeOut(lin(T, 7.7, 8.1)) * stageFade;
+    const autoSlide = lin(T, 8.85, 9.3);
+    if (T < 8.75) slideManual = null;
+    const goal = slideManual !== null ? slideManual : autoSlide;
+    slideMix += (goal - slideMix) * (slideManual === null ? 1 : 0.14);
+    const sm = slideMix;
+
+    show(s1, oIn * (1 - sm), `translateY(-50%) scale(${(1.22 - 0.22 * oIn).toFixed(3)})`, (1 - oIn) * 14 + sm * 10);
+    show(s2, oIn * sm, 'translateY(-50%)', (1 - sm) * 10);
+    if (over) {
+      over.style.visibility = isPastStage || oIn < 0.01 ? 'hidden' : 'visible';
+    }
+    if (s1) s1.style.pointerEvents = !isPastStage && oIn > 0.3 && sm < 0.5 ? 'auto' : 'none';
+    if (s2) s2.style.pointerEvents = !isPastStage && oIn > 0.3 && sm >= 0.5 ? 'auto' : 'none';
+
+    const ui = lin(T, 8.65, 8.95) * stageFade;
+    if (arrows) {
+      arrows.style.opacity = ui.toFixed(2);
+      arrows.style.visibility = isPastStage || ui < 0.01 ? 'hidden' : 'visible';
+      arrows.style.pointerEvents = !isPastStage && ui > 0.5 ? 'auto' : 'none';
+    }
+    if (dots) {
+      dots.style.opacity = oIn.toFixed(2);
+      dots.style.visibility = isPastStage || oIn < 0.01 ? 'hidden' : 'visible';
+    }
+    setDots(sm >= 0.5 ? 1 : 0);
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    p += (target - p) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
+    render(p * REEL);
+    window.requestAnimationFrame(tick);
+  }
+  window.requestAnimationFrame(tick);
+
+  /* Hover etkileşimleri */
+  if (zone) {
+    zone.addEventListener('mouseenter', () => zone.classList.add('open'));
+    zone.addEventListener('mouseleave', () => zone.classList.remove('open'));
+  }
+  if (planEls[2]) {
+    planEls[2].addEventListener('mouseenter', () => planEls[2].classList.add('lift'));
+    planEls[2].addEventListener('mouseleave', () => planEls[2].classList.remove('lift'));
+  }
+
+  /* =================================================================== */
+  /* 6. MOBİL MENÜ, FİLTRE, FORM, ACCORDION & REACT BITS                 */
+  /* =================================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    // Mobil Menü
+    const mobileMenuBtn = $('mobileMenuBtn');
+    const mobileMenu = $('mobileMenu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      mobileMenu.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+    }
+
+    // Ürün Kategori Filtreleri
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const productCards = document.querySelectorAll('.product-card');
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const category = tab.getAttribute('data-category');
+        productCards.forEach(card => {
+          const cardCat = card.getAttribute('data-cat') || '';
+          card.style.display = category === 'all' || cardCat.includes(category) ? 'flex' : 'none';
+        });
+      });
     });
-    tube([-.06,-1.01,z],[-.24,-1.06,z],.035,.012,gold,6);
-  });
-  ellipsoid([-.20,.02,0],[.88,.61,.56],cream,-.07,16,10);
-  ellipsoid([.39,.40,0],[.39,.59,.40],light,-.30);
-  ellipsoid([.63,.79,0],[.42,.42,.39],light,0,14,9);
-  // A pair of sculpted wings, with overlapping feather tips.
-  [-1,1].forEach(side => {
-    ellipsoid([-.27,.06,side*.47],[.62,.33,.19],[224,164,82],.12);
-    for (let i=0; i<3; i++) {
-      ellipsoid([-.56+i*.17,-.05+i*.045,side*(.59+i*.015)],
-        [.30,.095,.075], i%2 ? cream : [239,184,103], .38, 9, 5);
-    }
-    ellipsoid([.78,.88,side*.35],[.105,.105,.065],gold,0,10,6);
-    ellipsoid([.80,.89,side*.40],[.061,.068,.045],[42,43,31],0,10,6);
-    ellipsoid([.82,.92,side*.431],[.018,.018,.015],[255,239,193],0,8,5);
-  });
-  tube([.93,.76,0],[1.26,.70,0],.16,0,gold,7);
-  ellipsoid([.85,.57,0],[.10,.17,.105],red,-.18,10,6);
-  [[.36,1.11,.13],[.52,1.19,.17],[.69,1.19,.15],[.83,1.12,.11]].forEach(p => {
-    ellipsoid([p[0],p[1],0],[.12,p[2],.12],red,-.15,10,6);
-  });
 
-  let width = 0, height = 0, visible = true, pending = 0, lastDraw = 0;
-  let progress = 0;
-  const cameraTilt = .27;
-  function render() {
-    if (!width || !height || !visible) return;
-    const yaw = -.32 + progress * Math.PI * 2;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const ct = Math.cos(cameraTilt), st = Math.sin(cameraTilt);
-    const scale = Math.min(width / 4.15, height / 3.55);
-    const ox = width * .50, oy = height * .51;
-    function rotate(p) {
-      const x = p[0]*cy+p[2]*sy;
-      const z = -p[0]*sy+p[2]*cy;
-      return [x, p[1]*ct-z*st, p[1]*st+z*ct];
+    // Toptan Fiyat & Bilgi Talep Formu (WhatsApp)
+    const contactForm = $('contact-form');
+    const formFeedback = $('form-feedback');
+    if (contactForm) {
+      contactForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('contact-name')?.value.trim() || 'Belirtilmedi';
+        const phone = $('contact-phone')?.value.trim() || 'Belirtilmedi';
+        const business = $('contact-business')?.value || 'Restoran';
+        const district = $('contact-district')?.value || 'Orhangazi';
+        const userMessage = $('contact-message')?.value.trim() || 'Toptan fiyat teklifi almak istiyorum.';
+
+        if (formFeedback) formFeedback.classList.remove('hidden');
+
+        let waText = `*AKDAĞ PİLİÇ ORHANGAZİ - TOPTAN FİYAT & BİLGİ TALEBİ*\n\n`;
+        waText += `Ad Soyad / Firma: ${name}\n`;
+        waText += `İletişim Telefonu: ${phone}\n`;
+        waText += `İşletme Türü: ${business}\n`;
+        waText += `Teslimat Bölgesi: ${district}\n`;
+        waText += `Talep / Ürünler: ${userMessage}\n\n`;
+        waText += `Merhaba Akdağ Piliç, web siteniz üzerinden ilettiğim bu talep için toptan fiyat teklifi ve detaylı şartlarınızı iletmenizi rica ederim.`;
+
+        const targetNumber = '902245730000'; // Akdağ Piliç WhatsApp Hattı
+        const whatsappUrl = `https://wa.me/${targetNumber}?text=${encodeURIComponent(waText)}`;
+        setTimeout(() => window.open(whatsappUrl, '_blank'), 600);
+      });
     }
-    function project(p) {
-      const k = 6 / (6-p[2]);
-      return [ox+p[0]*scale*k, oy-p[1]*scale*k];
-    }
-    const draw = [];
-    for (const f of faces) {
-      const n = rotate(f.normal);
-      if (n[2] < -.10) continue;
-      const pts = f.points.map(rotate);
-      const depth = pts.reduce((s,p) => s+p[2], 0) / pts.length;
-      const illumination = .61 + .39 * Math.max(0, dot(n, [-.34,.72,.60]));
-      const rgb = f.color.map(c => Math.round(clamp(c*illumination,0,255)));
-      draw.push({ pts, depth, color: 'rgb('+rgb.join(',')+')' });
-    }
-    draw.sort((a,b) => a.depth-b.depth);
-    ctx.clearRect(0,0,width,height);
-    // A soft shadow beneath the display.
-    ctx.save();
-    ctx.translate(ox, oy+scale*1.23);
-    ctx.scale(1,.20);
-    const shadow = ctx.createRadialGradient(0,0,0,0,0,scale*1.28);
-    shadow.addColorStop(0,'rgba(8,25,17,.40)');
-    shadow.addColorStop(1,'rgba(8,25,17,0)');
-    ctx.fillStyle = shadow;
-    ctx.beginPath();
-    ctx.arc(0,0,scale*1.28,0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-    ctx.lineWidth = .55;
-    ctx.lineJoin = 'round';
-    for (const f of draw) {
-      const p = f.pts.map(project);
-      ctx.beginPath();
-      ctx.moveTo(p[0][0],p[0][1]);
-      for (let i=1; i<p.length; i++) ctx.lineTo(p[i][0],p[i][1]);
-      ctx.closePath();
-      ctx.fillStyle = f.color;
-      ctx.strokeStyle = f.color;
-      ctx.fill();
-      ctx.stroke();
-    }
-    angleLabel.textContent = String(Math.round(progress*360)).padStart(3,'0') + '°';
-  }
-  function updateProgress() {
-    if (motion.matches) {
-      progress = 0;
-      return;
-    }
-    const rect = runway.getBoundingClientRect();
-    const header = document.querySelector('.site-header').offsetHeight;
-    const travel = rect.height - window.innerHeight + header;
-    if (travel > 40) {
-      progress = clamp((header-rect.top)/travel,0,1);
+
+    // SSS Accordion
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const btn = item.querySelector('.faq-btn');
+      const content = item.querySelector('.faq-content');
+      if (!btn || !content) return;
+      btn.addEventListener('click', () => {
+        const isOpen = item.classList.contains('active');
+        faqItems.forEach(other => {
+          other.classList.remove('active');
+          const oc = other.querySelector('.faq-content');
+          if (oc) oc.classList.add('hidden');
+        });
+        if (!isOpen) {
+          item.classList.add('active');
+          content.classList.remove('hidden');
+        }
+      });
+    });
+
+    // Detay bölümleri scroll-reveal
+    const reveals = document.querySelectorAll('.detail-reveal');
+    if (!reduce && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      reveals.forEach(el => obs.observe(el));
     } else {
-      const stageRect = stage.getBoundingClientRect();
-      progress = clamp((header-stageRect.top)/(stageRect.height+header),0,1);
+      reveals.forEach(el => el.classList.add('is-visible'));
     }
-  }
-  function schedule() {
-    if (pending || !visible) return;
-    pending = requestAnimationFrame(tick);
-  }
-  function tick(time) {
-    pending = 0;
-    // Limit rendering to roughly 30 frames per second while scrolling.
-    if (time-lastDraw < 32) {
-      pending = requestAnimationFrame(tick);
-      return;
+
+    // React Bits: SpotlightCard & Magnet
+    if (!reduce) {
+      document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      document.querySelectorAll('.rb-magnet').forEach(btn => {
+        btn.addEventListener('mousemove', e => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - rect.left - rect.width / 2) * 0.16;
+          const dy = (e.clientY - rect.top - rect.height / 2) * 0.16;
+          btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = 'translate(0px, 0px)';
+        });
+      });
     }
-    lastDraw = time;
-    updateProgress();
-    render();
-  }
-  function resize() {
-    const rect = stage.getBoundingClientRect();
-    width = Math.round(rect.width);
-    height = Math.round(rect.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
-    canvas.width = Math.round(width*dpr);
-    canvas.height = Math.round(height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    schedule();
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      if (visible) schedule();
-    });
-    observer.observe(stage);
-  }
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
-  else window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('scroll', () => {
-    if (!motion.matches) schedule();
-  }, { passive: true });
-  if (motion.addEventListener) motion.addEventListener('change', schedule);
-  resize();
+  });
 })();
