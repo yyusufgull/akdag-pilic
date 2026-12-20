@@ -94,9 +94,6 @@ a {
   background: rgba(197, 173, 115, 0.32);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--apricot);
-}
 
 /* =================================================================== */
 /* ÜST SCROLL İLERLEME ÇUBUĞU                                          */
@@ -148,10 +145,6 @@ a {
   transition: transform 0.3s var(--ease);
 }
 
-.nav-logo:hover {
-  transform: scale(1.04);
-}
-
 .nav-logo img {
   height: calc(44 * var(--u));
   min-height: 32px;
@@ -194,14 +187,6 @@ a {
   transition: transform 0.3s var(--ease);
 }
 
-.nav-links a:hover {
-  color: var(--apricot);
-}
-
-.nav-links a:hover::after {
-  transform: scaleX(1);
-}
-
 .nav-right {
   margin-left: auto;
   display: flex;
@@ -220,10 +205,6 @@ a {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition: color 0.25s ease;
-}
-
-.nav-tel:hover {
-  color: var(--apricot);
 }
 
 .pill {
@@ -970,12 +951,6 @@ a {
   overflow: hidden;
 }
 
-.card-dark:hover {
-  transform: translateY(-4px);
-  border-color: rgba(197, 173, 115, 0.45);
-  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.5);
-}
-
 .icon-box {
   width: 52px;
   height: 52px;
@@ -1099,10 +1074,6 @@ a {
   transition: transform 0.7s var(--ease);
 }
 
-.product-card:hover .product-card-img img {
-  transform: scale(1.06);
-}
-
 .product-badge {
   position: absolute;
   top: 14px;
@@ -1176,10 +1147,6 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.product-card-foot a:hover {
-  text-decoration: underline;
 }
 
 /* Lojistik & Yorumlar */
@@ -1457,10 +1424,6 @@ footer.site-footer {
   transition: color 0.2s ease;
 }
 
-.footer-col a:hover {
-  color: var(--apricot);
-}
-
 .footer-bottom {
   margin-top: 48px;
   padding-top: 22px;
@@ -1483,10 +1446,6 @@ footer.site-footer {
   transition: color 0.2s ease;
 }
 
-.loop-credit:hover {
-  color: var(--apricot);
-}
-
 .loop-credit strong {
   color: #fff;
   font-weight: 800;
@@ -1503,25 +1462,6 @@ footer.site-footer {
 .spotlight-card {
   position: relative;
   overflow: hidden;
-}
-
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(197, 173, 115, 0.14),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.spotlight-card:hover::before {
-  opacity: 1;
 }
 
 .rb-magnet {
@@ -1813,34 +1753,11 @@ html.is-navigating { scroll-behavior: auto !important; }
   35% { box-shadow: 0 0 0 3px rgba(197, 173, 115, 0.65); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .nav-logo:hover { transform: scale(1.045); }
-  .glass:hover {
-    border-color: var(--accent);
-    box-shadow: 0 18px 44px rgba(36, 51, 55, 0.40), 0 0 0 1px rgba(197, 173, 115, 0.30);
-  }
-  .plan:hover .ph { border-color: var(--accent); }
   .pill:hover, .platform-btn:hover { transform: translateY(-3px); }
   .pill:active, .platform-btn:active { transform: translateY(0) scale(0.97); }
   .scroll-step:hover:not(:disabled) svg { transform: translateY(3px); }
-  #details .card-dark:hover, #details .product-card:hover,
-  #details .info-item:hover, #details .region-item:hover, #details .faq-item:hover {
-    transform: translateY(-4px);
-    border-color: rgba(52, 72, 75, 0.38);
-    box-shadow: 0 14px 32px rgba(52, 72, 75, 0.14);
-  }
-  #details .online-banner:hover { border-color: rgba(52, 72, 75, 0.38); }
-  #details #toptan-form:hover { transform: none; }
   #details .faq-btn:hover { background: rgba(197, 173, 115, 0.10); }
   #details .filter-tab:hover { transform: translateY(-2px); }
-  #details .form-field input:hover, #details .form-field select:hover, #details .form-field textarea:hover {
-    border-color: rgba(52, 72, 75, 0.55);
-  }
-  .footer-col a:hover, #details .product-card-foot a:hover, #mobileMenu a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 5px;
-  }
-  #details a:not(.pill):not(.platform-btn):hover { text-decoration-color: var(--accent); }
   .mobile-menu-btn:hover, .mobile-bar a:hover { filter: brightness(1.08); }
   .pill .material-symbols-outlined, .platform-btn .material-symbols-outlined {
     transition: transform 0.3s var(--ease);
@@ -1895,7 +1812,6 @@ html.is-navigating { scroll-behavior: auto !important; }
 /* Tabela renkleri ve metalik marka görseli */
 .nav, .nav.scrolled { background: #f0ebdd; border-bottom: 1px solid #c5ad73; }
 .nav-links a, .nav-tel { color: #34484b; }
-.nav-links a:hover, .nav-tel:hover { color: #667d7f; }
 .nav-logo img { filter: none; }
 .nav .mobile-menu-btn { color: #34484b; }
 
@@ -1946,8 +1862,6 @@ html.is-navigating { scroll-behavior: auto !important; }
   white-space: nowrap;
 }
 .feature-link-action span { font-size: 23px; line-height: 1; transition: transform 180ms ease; }
-#details .feature-link:hover { background: #263b3e; border-color: #c5ad73; box-shadow: 0 12px 30px rgba(52, 72, 75, 0.24); }
-.feature-link:hover .feature-link-action span { transform: translateX(4px); }
 #details .feature-link:focus-visible { outline: 3px solid #a58b50; outline-offset: 4px; }
 @media (max-width: 600px) {
   #details .feature-link { flex-wrap: wrap; gap: 12px; padding: 16px; }

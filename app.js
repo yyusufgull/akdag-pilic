@@ -327,12 +327,6 @@
   }
   requestRender();
 
-  /* Hover etkileşimleri */
-  if (zone) {
-    zone.addEventListener('mouseenter', () => zone.classList.add('open'));
-    zone.addEventListener('mouseleave', () => zone.classList.remove('open'));
-  }
-
   /* =================================================================== */
   /* 6. MOBİL MENÜ, FİLTRE, FORM, ACCORDION & REACT BITS                 */
   /* =================================================================== */
@@ -432,16 +426,5 @@
       reveals.forEach(el => el.classList.add('is-visible'));
     }
 
-    // Kartlarda imleci izleyen ışık
-    if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      document.querySelectorAll('.spotlight-card').forEach(card => {
-        card.addEventListener('mousemove', e => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-        });
-      });
-
-    }
   });
 })();
