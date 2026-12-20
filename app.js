@@ -109,14 +109,14 @@
 
       if (alpha <= 0.005) continue;
 
-      tctx.strokeStyle = `rgba(232, 145, 58, ${alpha.toFixed(3)})`;
+      tctx.strokeStyle = `rgba(197, 173, 115, ${alpha.toFixed(3)})`;
       tctx.lineWidth = 0.8 + depth * 2.2;
       tctx.beginPath();
       tctx.rect(vpX - rw / 2, vpY - rh / 2, rw, rh);
       tctx.stroke();
 
       // Üst bakır ışık çubuğu vurgusu
-      tctx.strokeStyle = `rgba(250, 247, 242, ${(alpha * 1.35).toFixed(3)})`;
+      tctx.strokeStyle = `rgba(240, 235, 221, ${(alpha * 1.35).toFixed(3)})`;
       tctx.lineWidth = 1 + depth * 2.6;
       tctx.beginPath();
       tctx.moveTo(vpX - rw * 0.24, vpY - rh / 2);
@@ -126,7 +126,7 @@
 
     // Dört köşeden ufuk noktasına giden kılavuz çizgiler
     const rayAlpha = 0.18 * (1 - lin(T, 7.5, 8.6) * 0.5);
-    tctx.strokeStyle = `rgba(232, 145, 58, ${rayAlpha.toFixed(3)})`;
+    tctx.strokeStyle = `rgba(197, 173, 115, ${rayAlpha.toFixed(3)})`;
     tctx.lineWidth = 1;
     const corners = [
       [0, 0],
@@ -152,7 +152,7 @@
       const alpha = Math.sin(z * Math.PI) * 0.55;
       if (alpha <= 0.02) continue;
 
-      tctx.fillStyle = `rgba(232, 145, 58, ${alpha.toFixed(3)})`;
+      tctx.fillStyle = `rgba(197, 173, 115, ${alpha.toFixed(3)})`;
       tctx.beginPath();
       tctx.arc(px, py, pt.size * (0.5 + depth * 1.4), 0, Math.PI * 2);
       tctx.fill();
