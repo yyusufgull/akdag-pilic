@@ -1898,3 +1898,63 @@ html.is-navigating { scroll-behavior: auto !important; }
 .nav-links a:hover, .nav-tel:hover { color: #667d7f; }
 .nav-logo img { filter: none; }
 .nav .mobile-menu-btn { color: #34484b; }
+
+/* Ürün kataloğu ve belge arşivi bağlantıları */
+#details .feature-link {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  margin: 0 0 30px;
+  border: 1px solid #a58b50;
+  border-radius: 18px;
+  background: #34484b;
+  color: #f0ebdd;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(52, 72, 75, 0.16);
+  transition: background 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+#details .feature-link-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  height: 54px;
+  border-radius: 14px;
+  color: #34484b;
+  background: #c5ad73;
+}
+.feature-link-icon svg { width: 28px; height: 28px; }
+.feature-link-copy { display: grid; gap: 5px; flex: 1; }
+.feature-link-copy strong {
+  font-family: "Montserrat", sans-serif;
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+.feature-link-copy small { font-size: 16px; line-height: 1.45; color: #f0ebdd; }
+.feature-link-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #c5ad73;
+  color: #26373a;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.feature-link-action span { font-size: 23px; line-height: 1; transition: transform 180ms ease; }
+#details .feature-link:hover { background: #263b3e; border-color: #c5ad73; box-shadow: 0 12px 30px rgba(52, 72, 75, 0.24); }
+.feature-link:hover .feature-link-action span { transform: translateX(4px); }
+#details .feature-link:focus-visible { outline: 3px solid #a58b50; outline-offset: 4px; }
+@media (max-width: 600px) {
+  #details .feature-link { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  #details .feature-link-icon { flex-basis: 42px; height: 42px; }
+  .feature-link-copy { flex: 1 1 calc(100% - 60px); }
+  .feature-link-action { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #details .feature-link, .feature-link-action span { transition: none; }
+}
