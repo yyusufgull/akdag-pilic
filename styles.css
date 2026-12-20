@@ -1783,3 +1783,84 @@ footer.site-footer { background: var(--primary); color: var(--cream); }
     radial-gradient(ellipse at 50% 48%, rgba(31, 77, 58, 0.10), rgba(20, 54, 40, 0.62) 85%),
     linear-gradient(0deg, rgba(20, 54, 40, 0.83), transparent 40%);
 }
+
+/* Menü ve etkileşim geçişleri */
+html.is-navigating { scroll-behavior: auto !important; }
+.nav-links a:focus-visible::after { transform: scaleX(1); }
+.nav-logo, .nav-tel, .pill, .platform-btn, .quick-dot,
+.filter-tab, .faq-btn, .mobile-menu-btn, .mobile-bar a,
+#mobileMenu a, .footer-col a, .product-card-foot a, .loop-credit {
+  transition: color 0.25s ease, background-color 0.25s ease,
+    border-color 0.25s ease, transform 0.3s var(--ease), box-shadow 0.3s ease;
+}
+#mobileMenu a { display: block; }
+#mobileMenu:not(.hidden) { animation: menu-arrive 0.26s var(--ease) both; }
+@keyframes menu-arrive {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#details .card-dark, #details .product-card, #details .info-item,
+#details .region-item, #details .faq-item, #details .online-banner {
+  transition: transform 0.32s var(--ease), border-color 0.3s ease, box-shadow 0.32s ease;
+}
+#details .form-field input, #details .form-field select, #details .form-field textarea {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+#details .card-dark:focus-within, #details .product-card:focus-within,
+#details .faq-item:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 10px 26px rgba(31, 77, 58, 0.15);
+}
+.is-arriving .sec-head, .is-arriving .online-banner {
+  animation: section-arrive 0.7s var(--ease) both;
+}
+#toptan-form.is-arriving { animation: arrival-highlight 0.8s ease both; }
+@keyframes section-arrive {
+  from { opacity: 0.55; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes arrival-highlight {
+  0%, 100% { box-shadow: 0 8px 24px rgba(31, 77, 58, 0.07); }
+  35% { box-shadow: 0 0 0 3px rgba(232, 145, 58, 0.65); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nav-logo:hover { transform: scale(1.045); }
+  .glass:hover {
+    border-color: var(--accent);
+    box-shadow: 0 18px 44px rgba(20, 54, 40, 0.40), 0 0 0 1px rgba(232, 145, 58, 0.30);
+  }
+  .plan:hover .ph { border-color: var(--accent); }
+  .pill:hover, .platform-btn:hover, .quick-dot:hover { transform: translateY(-3px); }
+  .pill:active, .platform-btn:active, .quick-dot:active { transform: translateY(0) scale(0.97); }
+  #details .card-dark:hover, #details .product-card:hover,
+  #details .info-item:hover, #details .region-item:hover, #details .faq-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(31, 77, 58, 0.38);
+    box-shadow: 0 14px 32px rgba(31, 77, 58, 0.14);
+  }
+  #details .online-banner:hover { border-color: rgba(31, 77, 58, 0.38); }
+  #details #toptan-form:hover { transform: none; }
+  #details .faq-btn:hover { background: rgba(232, 145, 58, 0.10); }
+  #details .filter-tab:hover { transform: translateY(-2px); }
+  #details .form-field input:hover, #details .form-field select:hover, #details .form-field textarea:hover {
+    border-color: rgba(31, 77, 58, 0.55);
+  }
+  .footer-col a:hover, #details .product-card-foot a:hover, #mobileMenu a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 5px;
+  }
+  #details a:not(.pill):not(.platform-btn):hover { text-decoration-color: var(--accent); }
+  .mobile-menu-btn:hover, .mobile-bar a:hover { filter: brightness(1.08); }
+  .pill .material-symbols-outlined, .platform-btn .material-symbols-outlined {
+    transition: transform 0.3s var(--ease);
+  }
+  .pill:hover .material-symbols-outlined, .platform-btn:hover .material-symbols-outlined {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #mobileMenu:not(.hidden), .is-arriving .sec-head, .is-arriving .online-banner,
+  #toptan-form.is-arriving { animation: none; }
+}
