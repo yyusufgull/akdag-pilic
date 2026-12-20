@@ -726,13 +726,6 @@ a {
   z-index: 1;
 }
 
-.plan.elite.lift {
-  -webkit-transform: perspective(1200px) rotateY(-5deg) translateY(-20px) scale(1.24) !important;
-  transform: perspective(1200px) rotateY(-5deg) translateY(-20px) scale(1.24) !important;
-  -webkit-transform-origin: 40% 100%;
-  transform-origin: 40% 100%;
-  box-shadow: 0 38px 75px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(232, 145, 58, 0.55);
-}
 
 /* Genel Bakış Slaytları (#over — Trendyol, Yemeksepeti, Getir + Teklif) */
 .over {

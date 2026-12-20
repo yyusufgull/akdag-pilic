@@ -372,7 +372,6 @@
       });
 
       plans.style.pointerEvents = T > 6.4 && T < 7.4 ? 'auto' : 'none';
-      if (T < 6.4 || T > 7.4) planEls[2].classList.remove('lift');
     }
 
     // Genel bakış slaytları (#s1: Trendyol/Yemeksepeti/Getir, #s2: Teklif)
@@ -421,10 +420,6 @@
   if (zone) {
     zone.addEventListener('mouseenter', () => zone.classList.add('open'));
     zone.addEventListener('mouseleave', () => zone.classList.remove('open'));
-  }
-  if (planEls[2]) {
-    planEls[2].addEventListener('mouseenter', () => planEls[2].classList.add('lift'));
-    planEls[2].addEventListener('mouseleave', () => planEls[2].classList.remove('lift'));
   }
 
   /* =================================================================== */
