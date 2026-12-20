@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap Lokasyonu
+Sitemap: https://akdagpilic.com/sitemap.xml
