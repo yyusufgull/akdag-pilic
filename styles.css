@@ -1,11 +1,11 @@
 /* ===================================================================
-   Akdağ Piliç Orhangazi — Scroll-Driven 3D Fly-Through & Lüks Tasarım
+   Akdağ Tavuk Orhangazi — Scroll-Driven 3D Fly-Through & Lüks Tasarım
    Copperline Gym Koreografisi + React Bits + Impeccable Craft Floor
    Tüm Tarayıcılar İçin Uyumlu (Chrome, Edge, Firefox, Safari/iOS)
    =================================================================== */
 
 :root {
-  /* Akdağ Piliç renk paleti */
+  /* Akdağ Tavuk renk paleti */
   --primary: #1f4d3a;
   --accent: #e8913a;
   --cream: #faf7f2;
@@ -364,7 +364,7 @@ a {
 /* 3D FLY-THROUGH TRACK & STAGE (900vh Scroll-Driven Sahne)            */
 /* =================================================================== */
 #track {
-  height: 760vh;
+  height: 360vh;
   position: relative;
 }
 
@@ -1868,4 +1868,26 @@ html.is-navigating { scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
   #mobileMenu:not(.hidden), .is-arriving .sec-head, .is-arriving .online-banner,
   #toptan-form.is-arriving { animation: none; }
+}
+
+/* Tarifler ve ürün kategorileri */
+.product-card[hidden] { display: none !important; }
+.filter-status { margin: -20px 0 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
+.quality-link { margin: 0 0 20px; text-align: center; }
+.quality-link a, .recipe-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.recipe-card { overflow: hidden; border-radius: 20px; border: 1px solid rgba(31,77,58,.22); background: var(--surface-card); }
+.recipe-art { background: #1f4d3a; overflow: hidden; }
+.recipe-art img { display: block; width: 100%; height: auto; }
+.recipe-card.pan .recipe-art { filter: hue-rotate(12deg); }
+.recipe-card.wings .recipe-art { filter: hue-rotate(-10deg); }
+.recipe-body { padding: 22px; }
+.recipe-time { color: var(--primary); font-size: 13px; font-weight: 600; }
+.recipe-body h3 { margin: 8px 0 14px; font-size: 22px; }
+.recipe-body summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+.recipe-body h4 { margin: 14px 0 4px; }
+.recipe-body p { margin: 0; line-height: 1.6; }
+.recipe-note { margin: 18px 0 0; font-size: 14px; }
+@media (max-width: 1100px) and (min-width: 821px) and (min-aspect-ratio: 3/4) {
+  .nav-links { gap: 12px; margin-left: 14px; }
+  .nav-tel { display: none; }
 }

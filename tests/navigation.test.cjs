@@ -14,12 +14,12 @@ function setup(reduced = false, historyBlocked = false, scene = false) {
   };
   const root = { clientHeight: 800, scrollHeight: scene ? 10000 : 6000, scrollTop: 0, classList };
   const track = {
-    offsetTop: 0, offsetParent: null, offsetHeight: 7600,
-    dataset: { reelDuration: '9.8', scrollStops: '4.7,7.2,8.7' }
+    offsetTop: 0, offsetParent: null, offsetHeight: 2880,
+    dataset: { reelDuration: '5.2', scrollStops: '4.7' }
   };
   const details = {
-    offsetTop: 7600, offsetParent: null,
-    querySelectorAll: () => [{ offsetTop: 7800, offsetParent: null }]
+    offsetTop: 2880, offsetParent: null,
+    querySelectorAll: () => [{ offsetTop: 3080, offsetParent: null }]
   };
   const stepButton = {
     disabled: false,
@@ -134,7 +134,7 @@ test('sayfa sonunda düğme kapanır ve yukarı kaydırınca yeniden açılır',
   assert.equal(page.stepButton.disabled, false);
 });
 
-test('üçüncü basış tamamlanmış sahneye, dördüncü basış içeriğe gider', () => {
+test('kaldırılan sahneler atlanır ve içerik açılır', () => {
   const page = setup(false, false, true);
   const advanceStep = start => {
     page.clickStep();
@@ -142,11 +142,7 @@ test('üçüncü basış tamamlanmış sahneye, dördüncü basış içeriğe gi
     page.advance(start + 2500);
   };
   advanceStep(0);
-  assert.ok(Math.abs(page.root.scrollTop - 6800 * 4.7 / 9.8) < 0.01);
+  assert.ok(Math.abs(page.root.scrollTop - 2080 * 4.7 / 5.2) < 0.01);
   advanceStep(3000);
-  assert.ok(Math.abs(page.root.scrollTop - 6800 * 7.2 / 9.8) < 0.01);
-  advanceStep(6000);
-  assert.ok(Math.abs(page.root.scrollTop - 6800 * 8.7 / 9.8) < 0.01);
-  advanceStep(9000);
-  assert.equal(page.root.scrollTop, 7514);
+  assert.equal(page.root.scrollTop, 2794);
 });

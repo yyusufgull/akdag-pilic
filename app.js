@@ -1,5 +1,5 @@
 /**
- * Akdağ Piliç Orhangazi
+ * Akdağ Tavuk Orhangazi
  * Scroll-Driven 3D Fly-Through Motoru (Copperline Koreografisi)
  * + 3D Bakır Perspektif Koridor Canvas'ı
  * + React Bits (SpotlightCard & Magnet)
@@ -29,9 +29,7 @@
   /* =================================================================== */
   const stage = $('stage');
   const scene = $('scene');
-  const plans = $('plans');
   const bgHero = $('bgHero');
-  const bgRack = $('bgRack');
   const tunnelCanvas = $('bgTunnelCanvas');
   const tctx = tunnelCanvas ? tunnelCanvas.getContext('2d') : null;
   const siteNav = $('siteNav');
@@ -45,12 +43,6 @@
   const signB = $('signB');
   const wall = $('wall');
   const zone = $('zone');
-  const planEls = plans ? Array.from(plans.children) : [];
-  const over = $('over');
-  const s1 = $('s1');
-  const s2 = $('s2');
-  const arrows = $('arrows');
-  const dots = $('dots');
 
   let S = 1;
   let VX0 = 0;
@@ -67,7 +59,6 @@
     VX0 = 800 - VW / 2;
     narrow = VW < 760;
 
-    if (plans) plans.classList.toggle('tight', VW < 560);
     if (scene) {
       const tr = `translate(${-800 * S}px, ${-450 * S}px) scale(${S})`;
       scene.style.webkitTransform = tr;
@@ -203,25 +194,6 @@
     }
   }
 
-  /* Slayt kontrolü (#over) */
-  let slideManual = null;
-  let slideMix = 0;
-
-  function setDots(n) {
-    if (!dots) return;
-    Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i === n));
-  }
-
-  const prevBtn = $('prev');
-  const nextBtn = $('next');
-  if (nextBtn) nextBtn.addEventListener('click', () => { slideManual = 1; requestRender(); });
-  if (prevBtn) prevBtn.addEventListener('click', () => { slideManual = 0; requestRender(); });
-  if (dots) {
-    Array.from(dots.children).forEach((btn, idx) => {
-      btn.addEventListener('click', () => { slideManual = idx; requestRender(); });
-    });
-  }
-
   /* =================================================================== */
   /* 5. ANA SCROLL -> REEL TIME `T` DÖNGÜSÜ                              */
   /* =================================================================== */
@@ -293,15 +265,6 @@
       bgHero.style.opacity = Math.max(0.18, hOp).toFixed(3);
     }
 
-    if (bgRack) {
-      const rIn = lin(T, 3.0, 4.6);
-      const rScale = 1.18 - lin(T, 4.5, 9.8) * 0.14;
-      const rOp = rIn * (0.58 + lin(T, 7.6, 8.8) * 0.18);
-      bgRack.style.webkitTransform = `translate(-50%, -50%) scale(${rScale.toFixed(3)})`;
-      bgRack.style.transform = `translate(-50%, -50%) scale(${rScale.toFixed(3)})`;
-      bgRack.style.opacity = rOp.toFixed(3);
-    }
-
     // 3D bakır perspektif koridor canvas çizimi
     drawTunnel(T, turn);
 
@@ -349,57 +312,6 @@
       zone.style.pointerEvents = zIn * (1 - zOut) > 0.5 ? 'auto' : 'none';
     }
 
-    // 3 ürün kartı yelpazesi (#plans)
-    if (plans && planEls.length === 3) {
-      const pOut = easeIn(lin(T, 7.35, 7.95));
-      const pw = plans.scrollWidth || 776;
-      const pfit = Math.min(1, (VW - 90) / pw);
-      const pTr = `translate(${(fx(240, pw * pfit, 20) - pOut * 40).toFixed(1)}px, ${(250 + pOut * 60 + (1 - pfit) * 120).toFixed(1)}px) scale(${(pfit * (1 - pOut * 0.45)).toFixed(3)})`;
-      plans.style.webkitTransform = pTr;
-      plans.style.transform = pTr;
-      plans.style.transformOrigin = '0 100%';
-
-      [6.15, 6.35, 6.75].forEach((t0, i) => {
-        const k = easeOut(lin(T, t0, t0 + 0.3));
-        const el = planEls[i];
-        show(
-          el,
-          k * (1 - lin(T, 7.6, 7.95)),
-          `translateY(${((1 - k) * 32).toFixed(1)}px)`,
-          (1 - k) * 12
-        );
-      });
-
-      plans.style.pointerEvents = T > 6.4 && T < 7.4 ? 'auto' : 'none';
-    }
-
-    // Genel bakış slaytları (#s1: Trendyol/Yemeksepeti/Getir, #s2: Teklif)
-    const oIn = easeOut(lin(T, 7.7, 8.1)) * stageFade;
-    const autoSlide = lin(T, 8.85, 9.3);
-    if (T < 8.75) slideManual = null;
-    const goal = slideManual !== null ? slideManual : autoSlide;
-    slideMix += (goal - slideMix) * (slideManual === null ? 1 : 0.14);
-    const sm = slideMix;
-
-    show(s1, oIn * (1 - sm), `translateY(-50%) scale(${(1.22 - 0.22 * oIn).toFixed(3)})`, (1 - oIn) * 14 + sm * 10);
-    show(s2, oIn * sm, 'translateY(-50%)', (1 - sm) * 10);
-    if (over) {
-      over.style.visibility = isPastStage || oIn < 0.01 ? 'hidden' : 'visible';
-    }
-    if (s1) s1.style.pointerEvents = !isPastStage && oIn > 0.3 && sm < 0.5 ? 'auto' : 'none';
-    if (s2) s2.style.pointerEvents = !isPastStage && oIn > 0.3 && sm >= 0.5 ? 'auto' : 'none';
-
-    const ui = lin(T, 8.65, 8.95) * stageFade;
-    if (arrows) {
-      arrows.style.opacity = ui.toFixed(2);
-      arrows.style.visibility = isPastStage || ui < 0.01 ? 'hidden' : 'visible';
-      arrows.style.pointerEvents = !isPastStage && ui > 0.5 ? 'auto' : 'none';
-    }
-    if (dots) {
-      dots.style.opacity = oIn.toFixed(2);
-      dots.style.visibility = isPastStage || oIn < 0.01 ? 'hidden' : 'visible';
-    }
-    setDots(sm >= 0.5 ? 1 : 0);
   }
 
   function tick(now) {
@@ -409,7 +321,7 @@
     p += (target - p) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
     if (Math.abs(target - p) < 0.0001) p = target;
     render(p * REEL);
-    if (p !== target || (slideManual !== null && Math.abs(slideMix - slideManual) > 0.001)) {
+    if (p !== target) {
       requestRender();
     }
   }
@@ -444,9 +356,13 @@
         tab.classList.add('active');
         const category = tab.getAttribute('data-category');
         productCards.forEach(card => {
-          const cardCat = card.getAttribute('data-cat') || '';
-          card.style.display = category === 'all' || cardCat.includes(category) ? 'flex' : 'none';
+          const cardCat = (card.getAttribute('data-cat') || '').split(/\s+/);
+          card.hidden = category !== 'all' && !cardCat.includes(category);
         });
+        const count = Array.from(productCards).filter(card => !card.hidden).length;
+        const status = $('filterStatus');
+        if (status) status.textContent = `${count} ürün gösteriliyor`;
+        filterTabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
       });
     });
 
@@ -464,15 +380,15 @@
 
         if (formFeedback) formFeedback.classList.remove('hidden');
 
-        let waText = `*AKDAĞ PİLİÇ ORHANGAZİ - TOPTAN FİYAT & BİLGİ TALEBİ*\n\n`;
+        let waText = `*AKDAĞ TAVUK ORHANGAZİ - TOPTAN FİYAT & BİLGİ TALEBİ*\n\n`;
         waText += `Ad Soyad / Firma: ${name}\n`;
         waText += `İletişim Telefonu: ${phone}\n`;
         waText += `İşletme Türü: ${business}\n`;
         waText += `Teslimat Bölgesi: ${district}\n`;
         waText += `Talep / Ürünler: ${userMessage}\n\n`;
-        waText += `Merhaba Akdağ Piliç, web siteniz üzerinden ilettiğim bu talep için toptan fiyat teklifi ve detaylı şartlarınızı iletmenizi rica ederim.`;
+        waText += `Merhaba Akdağ Tavuk, web siteniz üzerinden ilettiğim bu talep için toptan fiyat teklifi ve detaylı şartlarınızı iletmenizi rica ederim.`;
 
-        const targetNumber = '902245730000'; // Akdağ Piliç WhatsApp Hattı
+        const targetNumber = '902245730000'; // Akdağ Tavuk WhatsApp Hattı
         const whatsappUrl = `https://wa.me/${targetNumber}?text=${encodeURIComponent(waText)}`;
         setTimeout(() => window.open(whatsappUrl, '_blank'), 600);
       });
@@ -488,11 +404,13 @@
         const isOpen = item.classList.contains('active');
         faqItems.forEach(other => {
           other.classList.remove('active');
+          other.querySelector('.faq-btn')?.setAttribute('aria-expanded', 'false');
           const oc = other.querySelector('.faq-content');
           if (oc) oc.classList.add('hidden');
         });
         if (!isOpen) {
           item.classList.add('active');
+          btn.setAttribute('aria-expanded', 'true');
           content.classList.remove('hidden');
         }
       });

@@ -1,6 +1,6 @@
-# Akdağ Piliç - Google'da 1. Sıraya Çıkma & SEO Rehberi
+# Akdağ Tavuk - Google'da 1. Sıraya Çıkma & SEO Rehberi
 
-Bu rehber, **Akdağ Piliç** web sitesinin Google aramalarında ("Orhangazi toptan tavuk", "Orhangazi tavukçu", "Orhangazi piliç dağıtımı", "Bursa toptan piliç") rakiplerinin önüne geçerek **1. sırada** çıkmasını sağlamak için uygulanan teknikleri ve yapılması gereken adımları içerir.
+Bu rehber, **Akdağ Tavuk** web sitesinin Google aramalarında ("Orhangazi toptan tavuk", "Orhangazi tavukçu", "Orhangazi piliç dağıtımı", "Bursa toptan piliç") rakiplerinin önüne geçerek **1. sırada** çıkmasını sağlamak için uygulanan teknikleri ve yapılması gereken adımları içerir.
 
 ---
 
@@ -12,7 +12,7 @@ Bu rehber, **Akdağ Piliç** web sitesinin Google aramalarında ("Orhangazi topt
 
 2. **Google Zengin Sonuçlar (FAQ Schema Trick'i)**:
    - Sitedeki Sıkça Sorulan Sorular, Google'ın `FAQPage` standartlarına göre kodlandı.
-   - **Avantajı:** Google'da arama yapıldığında Akdağ Piliç'in altındaki sorular ve cevaplar arama sonuçlarında doğrudan açılır kapanır kutular olarak listelenir. Bu, sitenizin Google ekranında rakiplerin 2 katı yer kaplamasını ve tıklanma oranının (CTR) tavan yapmasını sağlar.
+   - **Avantajı:** Google'da arama yapıldığında Akdağ Tavuk'in altındaki sorular ve cevaplar arama sonuçlarında doğrudan açılır kapanır kutular olarak listelenir. Bu, sitenizin Google ekranında rakiplerin 2 katı yer kaplamasını ve tıklanma oranının (CTR) tavan yapmasını sağlar.
 
 3. **Geo Meta Etiketleri (Local Search Signals)**:
    - `<meta name="geo.region" content="TR-16">` ve `<meta name="geo.placename" content="Orhangazi, Bursa">` etiketleri ile Bursa/Orhangazi lokasyon sinyalleri arama motorlarına iletilir.
@@ -29,14 +29,14 @@ Bu rehber, **Akdağ Piliç** web sitesinin Google aramalarında ("Orhangazi topt
 
 ### Adım 1: Google İşletme Profili (Google Haritalar Kaydı) ile Eşleştirme (En Önemlisi!)
 Google, web sitesi ile Google Haritalar profilini birleştirdiğinde aramada "Local Pack" denilen harita kutusunda 1. sırada gösterir.
-- **İşletme Adı:** Harita kaydınızda işletme adını mümkünse `Akdağ Piliç - Orhangazi Toptan Tavuk & Piliç Dağıtımı` olarak belirleyin.
+- **İşletme Adı:** Harita kaydınızda işletme adını mümkünse `Akdağ Tavuk - Orhangazi Toptan Tavuk & Piliç Dağıtımı` olarak belirleyin.
 - **Kategori:** Birincil kategoriyi `Tavuk Toptancısı` veya `Toptan Gıda Satıcısı` / `Et Toptancısı` seçin.
 - **Web Sitesi Alanı:** Harita profilinizdeki web sitesi kutucuğuna alan adınızı (`https://akdagpilic.com/`) ekleyin.
 - **NAP Tutarlılığı:** Sitedeki adres ve telefon ile Google Haritalar'daki adres ve telefonun noktası virgülüne aynı olması gerekir.
 
 ### Adım 2: Google Haritalar Yorum "Trick"i
 Anlaşmalı olduğunuz restoran ve esnaflardan Google Haritalar profilinize yorum bırakmalarını isteyin. Ancak yorumlarda şu kelimelerin geçmesini sağlayın:
-- *Örnek Yorum:* "Orhangazi'deki lokantamız için günlük taze tavuk göğsü ve dönerlik eti Akdağ Piliç'ten alıyoruz. Soğuk zincir servisleri ve toptan fiyatları çok iyi."
+- *Örnek Yorum:* "Orhangazi'deki lokantamız için günlük taze tavuk göğsü ve dönerlik eti Akdağ Tavuk'ten alıyoruz. Soğuk zincir servisleri ve toptan fiyatları çok iyi."
 - **Neden?** Google algoritmaları, yorumlarda geçen "Orhangazi", "toptan tavuk göğsü", "günlük taze" kelimelerini doğrudan arama sıralama puanına dönüştürür!
 
 ### Adım 3: Google Search Console Kaydı
@@ -54,5 +54,5 @@ Site içerisindeki `index.html` ve `app.js` dosyalarında örnek numara olarak `
 ---
 
 ## 3. Sosyal Medya ve Yerel Backlink Tavsiyeleri
-- Orhangazi esnaf ve ticaret rehberlerine, Orhangazi yerel haber sitelerine veya Bursa firma dizinlerine Akdağ Piliç web sitesi linkini ekletin.
+- Orhangazi esnaf ve ticaret rehberlerine, Orhangazi yerel haber sitelerine veya Bursa firma dizinlerine Akdağ Tavuk web sitesi linkini ekletin.
 - WhatsApp Business profilinizde web sitesi linkinizi profil linki olarak tanımlayın.
