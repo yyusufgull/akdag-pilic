@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
 
   <!-- Ana Stil Dosyası -->
-  <link rel="stylesheet" href="styles.css?v=20261220q"/>
+  <link rel="stylesheet" href="styles.css?v=20261220r"/>
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -72,6 +72,7 @@
       <li><a href="#online-siparis">Online Sipariş</a></li>
       <li><a href="urunler.html">Ürünlerimiz</a></li>
       <li><a href="belgeler.html">Belgeler</a></li>
+      <li><a href="#galeri">Galeri</a></li>
       <li><a href="#kalite-standartlari">Kalite &amp; Hijyen</a></li>
       <li><a href="#farkimiz">Neden Akdağ?</a></li>
       <li><a href="#iletisim-konum">İletişim &amp; Konum</a></li>
@@ -97,6 +98,7 @@
     <a href="#online-siparis">Online Sipariş</a>
     <a href="urunler.html">Ürünlerimiz</a>
     <a href="belgeler.html">Belgeler</a>
+    <a href="#galeri">Galeri</a>
     <a href="#sss">Sıkça Sorulan Sorular</a>
     <a href="#kalite-standartlari">Kalite &amp; Hijyen</a>
     <a href="#farkimiz">Neden Akdağ?</a>
@@ -586,6 +588,40 @@
         </div>
       </section>
 
+      <section class="sec-block detail-reveal" id="galeri">
+        <div class="sec-head">
+          <h2>Dükkân ve İmalathane Galerisi</h2>
+          <p>Mağazamız ve hazırlık alanımız için galeri. Şimdilik temsili örnek fotoğraflar gösterilmektedir.</p>
+        </div>
+        <div class="gallery-grid">
+          <article class="gallery-card">
+            <img src="assets/gallery/shop.jpg" alt="Temsili tavuk satış reyonu" loading="lazy" width="1200" height="800"/>
+            <div class="gallery-card-body">
+              <span class="gallery-label">Temsili görsel</span>
+              <h3>Dükkân</h3>
+              <button class="pill copper gallery-open" type="button" data-gallery-index="0">Görseli Büyüt <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+          <article class="gallery-card">
+            <img src="assets/gallery/facility.jpg" alt="Temsili paslanmaz çelik hazırlık alanı" loading="lazy"/>
+            <div class="gallery-card-body">
+              <span class="gallery-label">Temsili görsel</span>
+              <h3>İmalathane</h3>
+              <button class="pill copper gallery-open" type="button" data-gallery-index="1">Görseli Büyüt <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+        </div>
+        <p class="gallery-credits">Örnek fotoğraflar · <a href="https://www.pexels.com/photo/raw-meat-on-display-in-supermarket-8251004/" target="_blank" rel="noopener noreferrer">Julia Filirovska / Pexels</a> · <a href="https://www.pexels.com/photo/a-stainless-table-in-the-kitchen-6375553/" target="_blank" rel="noopener noreferrer">Skylar Kang / Pexels</a></p>
+      </section>
+      <dialog class="gallery-dialog" id="gallery-dialog" aria-label="Galeri görseli">
+        <button class="gallery-close" type="button" aria-label="Galeriyi kapat">×</button>
+        <img id="gallery-dialog-image" alt=""/>
+        <div class="gallery-dialog-bar">
+          <button class="gallery-prev" type="button" aria-label="Önceki görsel">←</button>
+          <span id="gallery-dialog-caption" aria-live="polite"></span>
+          <button class="gallery-next" type="button" aria-label="Sonraki görsel">→</button>
+        </div>
+      </dialog>
     </div>
 
     <!-- Footer -->
@@ -605,6 +641,7 @@
               <li><a href="#online-siparis">Online Sipariş Platformları</a></li>
               <li><a href="urunler.html">Tüm Ürünlerimiz</a></li>
               <li><a href="belgeler.html">Dijital Belgeler</a></li>
+              <li><a href="#galeri">Dükkân ve İmalathane Galerisi</a></li>
               <li><a href="#kalite-standartlari">Helal &amp; Hijyen Standartları</a></li>
               <li><a href="#toptan-form">Toptan Fiyat Teklifi</a></li>
               <li><a href="#iletisim-konum">İletişim &amp; Konum</a></li>
@@ -655,5 +692,6 @@
 
   <script src="navigation.js?v=20261220c" defer></script>
   <script src="app.js?v=20261220p" defer></script>
+  <script src="gallery.js?v=1" defer></script>
 </body>
 </html>
