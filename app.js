@@ -388,7 +388,7 @@
         waText += `Talep / Ürünler: ${userMessage}\n\n`;
         waText += `Merhaba Akdağ Tavuk, web siteniz üzerinden ilettiğim bu talep için toptan fiyat teklifi ve detaylı şartlarınızı iletmenizi rica ederim.`;
 
-        const targetNumber = '902245730000'; // Akdağ Tavuk WhatsApp Hattı
+        const targetNumber = '905362191132'; // Akdağ Tavuk WhatsApp Hattı
         const whatsappUrl = `https://wa.me/${targetNumber}?text=${encodeURIComponent(waText)}`;
         setTimeout(() => window.open(whatsappUrl, '_blank'), 600);
       });
