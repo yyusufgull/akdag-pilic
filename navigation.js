@@ -81,6 +81,34 @@
 
   const stepButton = document.getElementById('scrollStep');
   if (stepButton) {
+    function nextStep(base, scrolling) {
+      const height = root.clientHeight;
+      const max = Math.max(0, scrolling.scrollHeight - height);
+      const track = document.getElementById('track');
+      const details = document.getElementById('details');
+      const nav = document.getElementById('siteNav');
+      const header = (nav ? nav.offsetHeight : 0) + 16;
+      if (track && details) {
+        const trackTop = documentTop(track);
+        const travel = Math.max(1, track.offsetHeight - height);
+        const duration = Number(track.dataset.reelDuration) || 9.8;
+        const stops = (track.dataset.scrollStops || '').split(',')
+          .map(Number).filter(t => t > 0 && t < duration)
+          .map(t => trackTop + travel * t / duration);
+        // Sahne geçişlerinde durmak yerine tamamlanmış görünümlere ilerle.
+        const detailStart = Math.max(0, documentTop(details) - header);
+        const sceneStop = stops.find(position => position > base + 8);
+        if (base < detailStart - 8) {
+          return Math.min(max, sceneStop === undefined ? detailStart : Math.min(sceneStop, detailStart));
+        }
+        const sections = Array.from(details.querySelectorAll('.sec-block'))
+          .map(section => Math.max(0, documentTop(section) - header))
+          .filter(position => position > base + 8);
+        const nextSection = sections.length ? Math.min(...sections) : max;
+        return Math.min(max, base + Math.max(240, height * 0.8), nextSection);
+      }
+      return Math.min(max, base + Math.max(240, height * 0.8));
+    }
     function updateStepButton() {
       const scrolling = scroller();
       const remaining = scrolling.scrollHeight - root.clientHeight - scrolling.scrollTop;
@@ -88,11 +116,10 @@
     }
     stepButton.addEventListener('click', () => {
       const scrolling = scroller();
-      const max = Math.max(0, scrolling.scrollHeight - root.clientHeight);
       const start = Math.max(scrolling.scrollTop, stepGoal === null ? 0 : stepGoal);
-      const end = Math.min(max, start + Math.max(240, root.clientHeight * 0.8));
+      const end = nextStep(start, scrolling);
       if (end <= scrolling.scrollTop) return;
-      animateScroll(end);
+      animateScroll(end, () => window.dispatchEvent(new Event('scrollstepend')));
       stepGoal = end;
     });
     window.addEventListener('scroll', updateStepButton, { passive: true });

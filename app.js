@@ -22,7 +22,7 @@
   const easeIO = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const mix = (a, b, t) => a + (b - a) * t;
 
-  const REEL = 9.8;
+  const REEL = Number(document.getElementById('track')?.dataset.reelDuration) || 9.8;
 
   /* =================================================================== */
   /* 2. SAHNE ÖLÇEKLENDİRME (1600×900 cover-fit + visible-frame clamp)   */
@@ -272,6 +272,11 @@
 
   window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('resize', readScroll, { passive: true });
+  window.addEventListener('scrollstepend', () => {
+    readScroll();
+    p = target;
+    requestRender();
+  });
   readScroll();
   p = target;
 

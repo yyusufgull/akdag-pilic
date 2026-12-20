@@ -5,14 +5,22 @@ const vm = require('node:vm');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'navigation.js'), 'utf8');
 
-function setup(reduced = false, historyBlocked = false) {
+function setup(reduced = false, historyBlocked = false, scene = false) {
   const handlers = {}, frames = new Map(), classes = new Set();
   let nextFrame = 0, focused = false;
   const classList = {
     add: name => classes.add(name),
     remove: name => classes.delete(name)
   };
-  const root = { clientHeight: 800, scrollHeight: 6000, scrollTop: 0, classList };
+  const root = { clientHeight: 800, scrollHeight: scene ? 10000 : 6000, scrollTop: 0, classList };
+  const track = {
+    offsetTop: 0, offsetParent: null, offsetHeight: 7600,
+    dataset: { reelDuration: '9.8', scrollStops: '4.7,7.2,8.7' }
+  };
+  const details = {
+    offsetTop: 7600, offsetParent: null,
+    querySelectorAll: () => [{ offsetTop: 7800, offsetParent: null }]
+  };
   const stepButton = {
     disabled: false,
     addEventListener: (name, fn) => { handlers['step:' + name] = fn; }
@@ -28,10 +36,15 @@ function setup(reduced = false, historyBlocked = false) {
     document: {
       documentElement: root, scrollingElement: root,
       getElementById: id => id === 'siteNav' ? { offsetHeight: 70 } :
-        id === 'urunler' ? target : id === 'scrollStep' ? stepButton : null,
+        id === 'urunler' ? target : id === 'scrollStep' ? stepButton :
+        id === 'track' && scene ? track : id === 'details' && scene ? details : null,
       addEventListener: (name, fn) => { handlers['document:' + name] = fn; }
     },
-    window: { addEventListener: (name, fn) => { handlers[name] = fn; } },
+    window: {
+      addEventListener: (name, fn) => { handlers[name] = fn; },
+      dispatchEvent: event => { if (handlers[event.type]) handlers[event.type](event); }
+    },
+    Event: class { constructor(type) { this.type = type; } },
     location,
     history: { pushState: (_, __, hash) => {
       if (historyBlocked) throw Error('Local history unavailable');
@@ -119,4 +132,21 @@ test('sayfa sonunda düğme kapanır ve yukarı kaydırınca yeniden açılır',
   page.root.scrollTop = 1000;
   page.scroll();
   assert.equal(page.stepButton.disabled, false);
+});
+
+test('üçüncü basış tamamlanmış sahneye, dördüncü basış içeriğe gider', () => {
+  const page = setup(false, false, true);
+  const advanceStep = start => {
+    page.clickStep();
+    page.advance(start);
+    page.advance(start + 2500);
+  };
+  advanceStep(0);
+  assert.ok(Math.abs(page.root.scrollTop - 6800 * 4.7 / 9.8) < 0.01);
+  advanceStep(3000);
+  assert.ok(Math.abs(page.root.scrollTop - 6800 * 7.2 / 9.8) < 0.01);
+  advanceStep(6000);
+  assert.ok(Math.abs(page.root.scrollTop - 6800 * 8.7 / 9.8) < 0.01);
+  advanceStep(9000);
+  assert.equal(page.root.scrollTop, 7514);
 });
