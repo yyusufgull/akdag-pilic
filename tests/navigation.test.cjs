@@ -13,6 +13,10 @@ function setup(reduced = false, historyBlocked = false) {
     remove: name => classes.delete(name)
   };
   const root = { clientHeight: 800, scrollHeight: 6000, scrollTop: 0, classList };
+  const stepButton = {
+    disabled: false,
+    addEventListener: (name, fn) => { handlers['step:' + name] = fn; }
+  };
   const target = {
     offsetTop: 2500, offsetParent: null, classList,
     closest: () => null, hasAttribute: () => false, setAttribute: () => {},
@@ -23,7 +27,8 @@ function setup(reduced = false, historyBlocked = false) {
   const context = {
     document: {
       documentElement: root, scrollingElement: root,
-      getElementById: id => id === 'siteNav' ? { offsetHeight: 70 } : id === 'urunler' ? target : null,
+      getElementById: id => id === 'siteNav' ? { offsetHeight: 70 } :
+        id === 'urunler' ? target : id === 'scrollStep' ? stepButton : null,
       addEventListener: (name, fn) => { handlers['document:' + name] = fn; }
     },
     window: { addEventListener: (name, fn) => { handlers[name] = fn; } },
@@ -39,7 +44,9 @@ function setup(reduced = false, historyBlocked = false) {
   };
   vm.runInNewContext(source, context);
   return {
-    root, classes, location, focused: () => focused,
+    root, classes, location, stepButton, focused: () => focused,
+    clickStep: () => handlers['step:click'](),
+    scroll: () => handlers.scroll(),
     click: () => {
       let prevented = false;
       handlers['document:click']({
@@ -90,4 +97,26 @@ test('yerel geçmiş engellense de hedefe ulaşır', () => {
   page.advance(250);
   assert.equal(page.root.scrollTop, 2414);
   assert.equal(page.focused(), true);
+});
+
+test('aşağı düğmesi her basışta bir kademe ilerler', () => {
+  const page = setup();
+  page.clickStep();
+  page.advance(0);
+  page.advance(300);
+  assert.ok(page.root.scrollTop > 0 && page.root.scrollTop < 640);
+  page.clickStep();
+  page.advance(400);
+  page.advance(2500);
+  assert.equal(page.root.scrollTop, 1280);
+});
+
+test('sayfa sonunda düğme kapanır ve yukarı kaydırınca yeniden açılır', () => {
+  const page = setup();
+  page.root.scrollTop = 5200;
+  page.scroll();
+  assert.equal(page.stepButton.disabled, true);
+  page.root.scrollTop = 1000;
+  page.scroll();
+  assert.equal(page.stepButton.disabled, false);
 });

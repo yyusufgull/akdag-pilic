@@ -333,8 +333,8 @@ a {
   border-bottom: none;
 }
 
-/* Sağ Alt Hızlı Nokta Buton (Copperline Referansı) */
-.quick-dot {
+/* Sağ alt kaydırma düğmesi */
+.scroll-step {
   position: fixed;
   right: calc(26 * var(--u));
   bottom: calc(27 * var(--u));
@@ -355,7 +355,7 @@ a {
   text-decoration: none;
 }
 
-.quick-dot:hover {
+.scroll-step:hover:not(:disabled) {
   transform: scale(1.1);
   background: #faf7f2;
 }
@@ -1625,8 +1625,9 @@ footer.site-footer {
     font-size: 13.5px;
     padding: 0 16px;
   }
-  .quick-dot {
-    display: none;
+  .scroll-step {
+    right: 16px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
   .scroll-cue {
     bottom: 72px;
@@ -1701,7 +1702,7 @@ footer.site-footer {
 }
 
 @media print {
-  .nav, #track, .stage, .hero-hud, .over, .arrows, .dots, .quick-dot, .mobile-bar, #scroll-progress {
+  .nav, #track, .stage, .hero-hud, .over, .arrows, .dots, .scroll-step, .mobile-bar, #scroll-progress {
     display: none !important;
   }
   body, #details {
@@ -1787,7 +1788,7 @@ footer.site-footer { background: var(--primary); color: var(--cream); }
 /* Menü ve etkileşim geçişleri */
 html.is-navigating { scroll-behavior: auto !important; }
 .nav-links a:focus-visible::after { transform: scaleX(1); }
-.nav-logo, .nav-tel, .pill, .platform-btn, .quick-dot,
+.nav-logo, .nav-tel, .pill, .platform-btn, .scroll-step,
 .filter-tab, .faq-btn, .mobile-menu-btn, .mobile-bar a,
 #mobileMenu a, .footer-col a, .product-card-foot a, .loop-credit {
   transition: color 0.25s ease, background-color 0.25s ease,
@@ -1830,8 +1831,9 @@ html.is-navigating { scroll-behavior: auto !important; }
     box-shadow: 0 18px 44px rgba(20, 54, 40, 0.40), 0 0 0 1px rgba(232, 145, 58, 0.30);
   }
   .plan:hover .ph { border-color: var(--accent); }
-  .pill:hover, .platform-btn:hover, .quick-dot:hover { transform: translateY(-3px); }
-  .pill:active, .platform-btn:active, .quick-dot:active { transform: translateY(0) scale(0.97); }
+  .pill:hover, .platform-btn:hover { transform: translateY(-3px); }
+  .pill:active, .platform-btn:active { transform: translateY(0) scale(0.97); }
+  .scroll-step:hover:not(:disabled) svg { transform: translateY(3px); }
   #details .card-dark:hover, #details .product-card:hover,
   #details .info-item:hover, #details .region-item:hover, #details .faq-item:hover {
     transform: translateY(-4px);
@@ -1858,6 +1860,21 @@ html.is-navigating { scroll-behavior: auto !important; }
   .pill:hover .material-symbols-outlined, .platform-btn:hover .material-symbols-outlined {
     transform: translateX(3px);
   }
+}
+
+.scroll-step {
+  width: 48px;
+  height: 48px;
+  right: max(22px, calc(26 * var(--u)));
+  bottom: max(22px, calc(27 * var(--u)));
+  background: var(--accent);
+  color: var(--ink);
+  border: 1px solid rgba(31, 77, 58, 0.24);
+}
+.scroll-step svg { width: 23px; height: 23px; transition: transform 0.25s var(--ease); }
+.scroll-step:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 760px) {
+  .scroll-step { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -4,12 +4,14 @@
   const root = document.documentElement;
   const scroller = () => document.scrollingElement || root;
   let frame = 0;
+  let stepGoal = null;
   let arriving = null;
   let arrivalTimer = 0;
 
   function stop() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
+    stepGoal = null;
     root.classList.remove('is-navigating');
   }
 
@@ -38,21 +40,18 @@
     arrivalTimer = setTimeout(() => target.classList.remove('is-arriving'), 850);
   }
 
-  function navigate(target, hash) {
+  function animateScroll(end, complete) {
     stop();
     const scrolling = scroller();
     const start = scrolling.scrollTop;
-    const nav = document.getElementById('siteNav');
-    const offset = (nav ? nav.offsetHeight : 0) + 16;
-    const max = Math.max(0, scrolling.scrollHeight - root.clientHeight);
-    const end = target ? Math.max(0, Math.min(max, documentTop(target) - offset)) : 0;
     const distance = end - start;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = reduced ? 220 : Math.min(2000, Math.max(800, 600 + Math.sqrt(Math.abs(distance)) * 12));
     root.classList.add('is-navigating');
     if (Math.abs(distance) < 2) {
       scrolling.scrollTop = end;
-      finish(target, hash);
+      stop();
+      if (complete) complete();
       return;
     }
     let began = null;
@@ -64,10 +63,42 @@
       if (t < 1) frame = requestAnimationFrame(step);
       else {
         scrolling.scrollTop = end;
-        finish(target, hash);
+        stop();
+        if (complete) complete();
       }
     }
     frame = requestAnimationFrame(step);
+  }
+
+  function navigate(target, hash) {
+    const scrolling = scroller();
+    const nav = document.getElementById('siteNav');
+    const offset = (nav ? nav.offsetHeight : 0) + 16;
+    const max = Math.max(0, scrolling.scrollHeight - root.clientHeight);
+    const end = target ? Math.max(0, Math.min(max, documentTop(target) - offset)) : 0;
+    animateScroll(end, () => finish(target, hash));
+  }
+
+  const stepButton = document.getElementById('scrollStep');
+  if (stepButton) {
+    function updateStepButton() {
+      const scrolling = scroller();
+      const remaining = scrolling.scrollHeight - root.clientHeight - scrolling.scrollTop;
+      stepButton.disabled = remaining <= 4;
+    }
+    stepButton.addEventListener('click', () => {
+      const scrolling = scroller();
+      const max = Math.max(0, scrolling.scrollHeight - root.clientHeight);
+      const start = Math.max(scrolling.scrollTop, stepGoal === null ? 0 : stepGoal);
+      const end = Math.min(max, start + Math.max(240, root.clientHeight * 0.8));
+      if (end <= scrolling.scrollTop) return;
+      animateScroll(end);
+      stepGoal = end;
+    });
+    window.addEventListener('scroll', updateStepButton, { passive: true });
+    window.addEventListener('resize', updateStepButton, { passive: true });
+    window.addEventListener('load', updateStepButton);
+    updateStepButton();
   }
 
   document.addEventListener('click', event => {
