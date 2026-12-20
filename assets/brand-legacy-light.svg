@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 88">
+<defs><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#f1d994"/><stop offset=".48" stop-color="#bd9c59"/><stop offset="1" stop-color="#e4c783"/></linearGradient></defs>
+<circle cx="44" cy="44" r="40" fill="#34484b" stroke="url(#gold)" stroke-width="2.5"/>
+<circle cx="44" cy="44" r="35" fill="none" stroke="url(#gold)"/>
+<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 60 31 45 40 54 49 41 70 61M28 65h31" stroke-width="2.5"/>
+<path d="M34 49c-2-10 2-17 10-22 5-3 12-2 17 3l8 3-9 4c-4 3-6 8-6 14M39 28c-7-5-7-9-3-13 2 4 5 6 7 7-1-5 1-9 4-11 0 6 3 10 6 13 2-4 4-7 7-7l-3 11" stroke-width="2.5"/>
+<path d="M58 38c5 4 5 8 2 10-3 2-5-1-4-5" stroke-width="1.7"/>
+</g><circle cx="55" cy="31" r="1.8" fill="#f1d994"/>
+<text x="96" y="43" font-family="Arial,sans-serif" font-weight="900" font-size="35" letter-spacing="1" fill="#f0ebdd">AKDAĞ TAVUK</text>
+<path d="M97 53h255" stroke="#b89b5e" stroke-width="1.5"/>
+<text x="97" y="72" font-family="Arial,sans-serif" font-weight="700" font-size="12" letter-spacing="2" fill="#d8bf80">TANZİM SATIŞ NOKTASI</text>
+</svg>
