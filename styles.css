@@ -1814,6 +1814,7 @@ html.is-navigating { scroll-behavior: auto !important; }
 .nav-links a, .nav-tel { color: #34484b; }
 .nav-logo img { filter: none; }
 .nav .mobile-menu-btn { color: #34484b; }
+.instagram-icon { width: 17px; height: 17px; flex: 0 0 17px; }
 
 /* Ürün kataloğu ve belge arşivi bağlantıları */
 #details .feature-link {
