@@ -1,0 +1,8 @@
+.agent/
+.gemini/
+agentic-awesome-skills/
+design-md/
+react-bits/
+node_modules/
+.DS_Store
+Thumbs.db
