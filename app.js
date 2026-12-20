@@ -352,7 +352,7 @@
     // 3 ürün kartı yelpazesi (#plans)
     if (plans && planEls.length === 3) {
       const pOut = easeIn(lin(T, 7.35, 7.95));
-      const pw = plans.classList.contains('tight') ? 440 : 716;
+      const pw = plans.scrollWidth || 776;
       const pfit = Math.min(1, (VW - 90) / pw);
       const pTr = `translate(${(fx(240, pw * pfit, 20) - pOut * 40).toFixed(1)}px, ${(250 + pOut * 60 + (1 - pfit) * 120).toFixed(1)}px) scale(${(pfit * (1 - pOut * 0.45)).toFixed(3)})`;
       plans.style.webkitTransform = pTr;
@@ -362,11 +362,10 @@
       [6.15, 6.35, 6.75].forEach((t0, i) => {
         const k = easeOut(lin(T, t0, t0 + 0.3));
         const el = planEls[i];
-        const sc = [0.82, 0.91, 1][i];
         show(
           el,
           k * (1 - lin(T, 7.6, 7.95)),
-          `perspective(1200px) rotateY(-14deg) translateY(${((1 - k) * 32).toFixed(1)}px) scale(${sc})`,
+          `translateY(${((1 - k) * 32).toFixed(1)}px)`,
           (1 - k) * 12
         );
       });

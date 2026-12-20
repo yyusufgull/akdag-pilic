@@ -658,15 +658,16 @@ a {
 .plans {
   position: absolute;
   display: flex;
-  align-items: flex-end;
-  gap: 0;
-  -webkit-perspective: 1200px;
-  perspective: 1200px;
+  align-items: stretch;
+  gap: 16px;
 }
 
 .plan {
   width: 248px;
-  margin-right: -14px;
+  flex: 0 0 248px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
   padding: 14px 14px 18px;
   -webkit-transform-origin: 50% 100%;
   transform-origin: 50% 100%;
@@ -708,7 +709,7 @@ a {
 }
 
 .plan .pill {
-  margin-top: 13px;
+  margin-top: auto;
   width: 100%;
   height: 36px;
   font-size: 13px;
@@ -718,13 +719,7 @@ a {
   z-index: 2;
 }
 
-.plans.tight .plan {
-  margin-right: -150px;
-}
-
-.plans.tight .plan.pro {
-  z-index: 1;
-}
+.plan p { margin-bottom: 13px; }
 
 
 /* Genel Bakış Slaytları (#over — Trendyol, Yemeksepeti, Getir + Teklif) */
