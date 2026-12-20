@@ -13,9 +13,8 @@
   function openRecord() {
     const id = decodeURIComponent(location.hash.slice(1));
     const record = id && document.getElementById(id);
-    if (record && record.matches('details.digital-record')) {
+    if (record && record.matches('.certificate-card')) {
       filter('Tümü');
-      record.open = true;
       record.scrollIntoView({block:'start'});
     }
   }
