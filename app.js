@@ -214,11 +214,11 @@
 
   const prevBtn = $('prev');
   const nextBtn = $('next');
-  if (nextBtn) nextBtn.addEventListener('click', () => { slideManual = 1; });
-  if (prevBtn) prevBtn.addEventListener('click', () => { slideManual = 0; });
+  if (nextBtn) nextBtn.addEventListener('click', () => { slideManual = 1; requestRender(); });
+  if (prevBtn) prevBtn.addEventListener('click', () => { slideManual = 0; requestRender(); });
   if (dots) {
     Array.from(dots.children).forEach((btn, idx) => {
-      btn.addEventListener('click', () => { slideManual = idx; });
+      btn.addEventListener('click', () => { slideManual = idx; requestRender(); });
     });
   }
 
@@ -230,6 +230,10 @@
   let stageFade = 1;
   let isPastStage = false;
   let last = performance.now();
+  let renderFrame = 0;
+  function requestRender() {
+    if (!renderFrame) renderFrame = window.requestAnimationFrame(tick);
+  }
 
   function readScroll() {
     const sy = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -263,9 +267,11 @@
         scrollCue.style.visibility = isPastStage ? 'hidden' : 'visible';
       }
     }
+    requestRender();
   }
 
   window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', readScroll, { passive: true });
   readScroll();
   p = target;
 
@@ -394,13 +400,17 @@
   }
 
   function tick(now) {
+    renderFrame = 0;
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
     last = now;
     p += (target - p) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
+    if (Math.abs(target - p) < 0.0001) p = target;
     render(p * REEL);
-    window.requestAnimationFrame(tick);
+    if (p !== target || (slideManual !== null && Math.abs(slideMix - slideManual) > 0.001)) {
+      requestRender();
+    }
   }
-  window.requestAnimationFrame(tick);
+  requestRender();
 
   /* Hover etkileşimleri */
   if (zone) {
@@ -504,74 +514,6 @@
     } else {
       reveals.forEach(el => el.classList.add('is-visible'));
     }
-
-    // Bölüm bağlantıları için kaydırma geçişi
-    let navigationFrame = 0;
-    let navigationTarget = null;
-    let arrivalTimer = 0;
-    function stopNavigation() {
-      if (navigationFrame) cancelAnimationFrame(navigationFrame);
-      navigationFrame = 0;
-      document.documentElement.classList.remove('is-navigating');
-    }
-    function arrive(target, hash) {
-      stopNavigation();
-      if (hash !== location.hash) history.pushState(null, '', hash || '#');
-      if (!target) return;
-      if (navigationTarget) navigationTarget.classList.remove('is-arriving');
-      clearTimeout(arrivalTimer);
-      navigationTarget = target;
-      target.classList.add('is-arriving');
-      if (target.classList.contains('detail-reveal')) target.classList.add('is-visible');
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-      arrivalTimer = window.setTimeout(() => target.classList.remove('is-arriving'), 850);
-    }
-    document.addEventListener('click', event => {
-      const link = event.target.closest('a[href^="#"]');
-      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
-          event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') ||
-          (link.target && link.target !== '_self')) return;
-      const hash = link.getAttribute('href');
-      let id;
-      try { id = decodeURIComponent(hash.slice(1)); } catch (_) { return; }
-      const target = id ? $(id) : null;
-      if (id && !target) return;
-      event.preventDefault();
-      stopNavigation();
-      const start = window.scrollY;
-      const navHeight = siteNav ? siteNav.getBoundingClientRect().height : 0;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const end = target ? clamp(target.getBoundingClientRect().top + start - navHeight - 16, 0, maxScroll) : 0;
-      const distance = end - start;
-      if (reduce || Math.abs(distance) < 2) {
-        document.documentElement.classList.add('is-navigating');
-        window.scrollTo(0, end);
-        arrive(target, hash);
-        return;
-      }
-      const duration = clamp(500 + Math.sqrt(Math.abs(distance)) * 10, 550, 1450);
-      let began = 0;
-      document.documentElement.classList.add('is-navigating');
-      function step(now) {
-        if (!began) began = now;
-        const progress = clamp((now - began) / duration);
-        window.scrollTo(0, start + distance * easeIO(progress));
-        if (progress < 1) navigationFrame = requestAnimationFrame(step);
-        else arrive(target, hash);
-      }
-      navigationFrame = requestAnimationFrame(step);
-    });
-    window.addEventListener('wheel', stopNavigation, { passive: true });
-    window.addEventListener('touchstart', stopNavigation, { passive: true });
-    window.addEventListener('pointerdown', stopNavigation, { passive: true });
-    window.addEventListener('resize', stopNavigation, { passive: true });
-    window.addEventListener('popstate', stopNavigation);
-    window.addEventListener('keydown', event => {
-      if (['Escape', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
-        stopNavigation();
-      }
-    });
 
     // Kartlarda imleci izleyen ışık
     if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
