@@ -26,7 +26,7 @@ test('galeri kaldırıldı ve Instagram üst menüde', () => {
 });
 test('iletişim ve sipariş bağlantıları güncel', () => {
   const html = read('index.html');
-  assert.match(html,/\+90 536 219 11 32/);
+  assert.match(html,/\+90 537 791 46 42/);
   assert.match(html,/Arapzade Mahallesi/);
   assert.match(html,/Marmara Zeytin İşletmeleri/);
   assert.doesNotMatch(html,/trendyol\.com|getir\.com|id="tarifler"/i);
