@@ -1491,6 +1491,19 @@ footer.site-footer {
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 3/4) {
+  .nav-right > .nav-tel, .nav-right > .pill.copper { display: none; }
+  .nav-right { gap: 0; }
+  .mobile-bar .mobile-menu-btn {
+    flex: 0 0 44px;
+    height: 44px;
+    color: #f0ebdd;
+  }
+  #mobileMenu {
+    top: auto;
+    bottom: calc(65px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 145px);
+    overflow-y: auto;
+  }
   :root {
     --u: min(calc(100vw / 390), calc(100vh / 844));
   }

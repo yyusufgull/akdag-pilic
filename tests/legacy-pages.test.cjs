@@ -4,6 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname,'..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
+
+test('canonical adresleri ve favicon dosyaları tüm sayfalarda güncel', () => {
+  for (const [file, suffix] of [['index.html',''],['urunler.html','urunler.html'],['belgeler.html','belgeler.html']]) {
+    const html = read(file);
+    assert.ok(html.includes('rel="canonical" href="https://akdagtavuk.com/'+suffix+'"'));
+    assert.ok(html.includes('href="favicon.ico"'));
+    assert.ok(html.includes('href="assets/mark.svg"'));
+  }
+  for (const file of ['favicon.ico','assets/mark.svg','assets/brand-icon-32.png','assets/brand-icon-180.png']) {
+    assert.ok(fs.existsSync(path.join(root,file)));
+  }
+});
 test('ürün kataloğunda görseldeki çeşitler ve kemik bulunur', () => {
   const html = read('urunler.html');
   assert.equal((html.match(/class="catalog-card"/g) || []).length,28);

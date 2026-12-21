@@ -335,9 +335,20 @@
     const mobileMenuBtn = $('mobileMenuBtn');
     const mobileMenu = $('mobileMenu');
     if (mobileMenuBtn && mobileMenu) {
-      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      const setMenuOpen = open => {
+        mobileMenu.classList.toggle('hidden', !open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        mobileMenuBtn.setAttribute('aria-label', open ? 'Site menüsünü kapat' : 'Site menüsünü aç');
+      };
+      mobileMenuBtn.addEventListener('click', () => setMenuOpen(mobileMenu.classList.contains('hidden')));
       mobileMenu.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        a.addEventListener('click', () => setMenuOpen(false));
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+          setMenuOpen(false);
+          mobileMenuBtn.focus();
+        }
       });
     }
 
