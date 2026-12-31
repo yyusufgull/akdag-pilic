@@ -47,24 +47,95 @@ document.querySelectorAll('.collection').forEach(section => {
   const image = dialog.querySelector('img');
   const filters = [...section.querySelectorAll('.filters button')];
   let items = cards, current = 0, step = 1, page = 1;
+  // Keep native touch scrolling. The fractional position avoids rounding away slow frames.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pause = document.createElement('button');
+  pause.type = 'button';
+  pause.className = 'autoplay';
+  tools.insertBefore(pause,next);
+  let visible=false, hovered=false, touching=false, paused=false;
+  let position=0, limit=0, direction=1, frame=0, last=0, delay=0;
+
+  function advance(now) {
+    const elapsed = Math.min(50,now-last);
+    last=now;
+    position += direction * elapsed * 0.033;
+    if (position>=limit || position<=0) {
+      position=Math.min(limit,Math.max(0,position));
+      direction=position===0 ? 1 : -1;
+    }
+    if (Math.round(position)!==Math.round(rail.scrollLeft)) {
+      rail.scrollTo({left:position,behavior:'instant'});
+    }
+    frame=requestAnimationFrame(advance);
+  }
+  function sync() {
+    if(frame) cancelAnimationFrame(frame);
+    frame=0;
+    if(!visible || paused || hovered || touching || delay || reduced.matches ||
+       !limit || document.hidden || dialog.open || rail.classList.contains('grid') ||
+       rail.querySelector(':focus-visible')) return;
+    position=rail.scrollLeft;
+    last=performance.now();
+    frame=requestAnimationFrame(advance);
+  }
+  function manual() {
+    clearTimeout(delay);
+    delay=setTimeout(()=>{delay=0;sync()},2400);
+    sync();
+  }
+  function togglePause() {
+    pause.textContent=paused?'▶':'Ⅱ';
+    pause.setAttribute('aria-label',paused?'Otomatik kaydırmayı başlat':'Otomatik kaydırmayı duraklat');
+    sync();
+  }
+  pause.onclick=()=>{paused=!paused;togglePause()};
+  togglePause();
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    sync();
+  }).observe(rail);
+  section.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'){hovered=true;sync()}
+  });
+  section.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'){hovered=false;sync()}
+  });
+  rail.addEventListener('touchstart',()=>{touching=true;sync()},{passive:true});
+  for(const type of ['touchend','touchcancel']){
+    rail.addEventListener(type,()=>{touching=false;manual()},{passive:true});
+  }
+  rail.addEventListener('wheel',manual,{passive:true});
+  rail.addEventListener('scroll',()=>{if(delay && !touching)manual()},{passive:true});
+  rail.addEventListener('focusin',sync);
+  rail.addEventListener('focusout',()=>queueMicrotask(sync));
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',measure);
+  dialog.addEventListener('close',manual);
+
   function update() {
     const start = Math.max(0,Math.round(rail.scrollLeft / step));
     const end = Math.min(items.length,start+page);
-    output.textContent = rail.classList.contains('grid') ? items.length+' ürün' :
+    const count = rail.classList.contains('grid') ? items.length+' ürün' :
       (start+1===end ? end : (start+1)+'–'+end)+' / '+items.length;
-    prev.disabled = rail.scrollLeft < 2;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-2;
+    if(output.textContent!==count) output.textContent=count;
+    const left=rail.scrollLeft;
+    if(prev.disabled!==(left<2)) prev.disabled=left<2;
+    if(next.disabled!==(left>=limit-2)) next.disabled=left>=limit-2;
   }
   function measure() {
     const gap = parseFloat(getComputedStyle(rail).columnGap)||0;
     step = items[0].getBoundingClientRect().width+gap;
     page = Math.max(1,Math.floor((rail.clientWidth+gap+1)/step));
+    limit=Math.max(0,rail.scrollWidth-rail.clientWidth);
+    pause.hidden=reduced.matches || !limit;
     update();
+    sync();
   }
   new ResizeObserver(measure).observe(rail);
   rail.addEventListener('scroll',update,{passive:true});
-  prev.onclick = () => rail.scrollBy({left:-step*page});
-  next.onclick = () => rail.scrollBy({left:step*page});
+  prev.onclick = () => {manual();rail.scrollBy({left:-step*page})};
+  next.onclick = () => {manual();rail.scrollBy({left:step*page})};
   const picker = document.createElement('select');
   if(filters.length){
     picker.className='category-picker';
@@ -74,6 +145,8 @@ document.querySelectorAll('.collection').forEach(section => {
     picker.onchange=()=>filters[picker.selectedIndex].click();
   }
   filters.forEach((button,i)=>button.onclick = () => {
+    manual();
+    direction=1;
     picker.selectedIndex=i;
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     items=cards.filter(card=>{
@@ -111,6 +184,7 @@ document.querySelectorAll('.collection').forEach(section => {
     e.preventDefault();
     show(items.indexOf(card));
     dialog.showModal();
+    sync();
   }));
   close.onclick=()=>dialog.close();
   back.onclick=()=>show(current-1);

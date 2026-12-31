@@ -53,3 +53,13 @@ html:not(.js) :is(.filters,.rail-head,.rail-tools){display:none}
   #urunler .row a{font-size:13px}
   #urunler{padding-top:30px}
 }
+@media(prefers-reduced-motion:no-preference){
+  .js .collection .rail{scroll-snap-type:none}
+}
+.rail-tools .autoplay{font-size:16px}
+.rail-tools .autoplay[hidden]{display:none}
+@media(max-width:420px){
+  .rail-head .rail-tools{gap:3px}
+  .rail-head output{font-size:12px;margin-right:2px}
+  .rail-head{justify-content:space-between}
+}
