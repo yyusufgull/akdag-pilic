@@ -64,23 +64,45 @@ html:not(.js) :is(.filters,.rail-head,.rail-tools){display:none}
   .rail-head{justify-content:space-between}
 }
 
-.review-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
-.review-source{font:500 16px Arial,sans-serif;color:white}
-#review-title{margin:12px 0 0;font-size:clamp(34px,5vw,68px)}
-#yorumlar .rail-tools{margin-top:28px}
-#yorumlar small{margin-right:auto;color:#bac6d2;font-size:14px}
-#yorumlar figure{margin:0;flex:0 0 39%;min-width:0;background:linear-gradient(135deg,#213347,#182535);border:1px solid #ffffff1f;border-radius:18px;padding:clamp(22px,3vw,40px);overflow-wrap:anywhere;scroll-snap-align:start}
-#yorumlar figcaption{font-weight:700;font-size:17px}
-#yorumlar figure>span{display:block;color:var(--gold);letter-spacing:3px;margin-top:6px}
-#yorumlar blockquote{margin:24px 0 0;font-size:clamp(20px,2vw,28px);line-height:1.35;letter-spacing:-.03em;max-height:9.45em;overflow:auto}
-#yorumlar a:hover{text-decoration:underline}
-@media(max-width:760px){
-  #yorumlar figure{flex-basis:88%}
-  #yorumlar .rail-tools{flex-wrap:wrap}
-  #yorumlar small{flex-basis:100%}
+/* Google Reviews (#yorumlar) */
+.g-summary-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;background:#ffffff;border:1px solid #dadce0;border-radius:16px;padding:20px 24px;box-shadow:0 4px 16px -8px rgba(0,0,0,.35)}
+.g-summary-left{display:flex;align-items:center;gap:16px;min-width:0}
+.g-logo-box{width:48px;height:48px;border-radius:12px;background:#f8f9fa;border:1px solid #e8eaed;display:grid;place-items:center;flex-shrink:0}
+.g-summary-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.g-source-link{font-size:13px;font-weight:600;color:#1a73e8;text-decoration:none;width:fit-content}
+.g-source-link:hover{text-decoration:underline}
+#review-title{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.1;color:#202124;letter-spacing:-.02em}
+.g-summary-stars{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.g-stars,.g-card-stars{display:inline-flex;align-items:center;gap:2px}
+.g-summary-note{font-size:13px;color:#5f6368}
+.g-write-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;background:#1a73e8;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(26,115,232,.3);transition:background-color .2s ease,transform .2s ease}
+.g-write-btn:hover{background:#1765cc;transform:translateY(-1px);text-decoration:none}
+.g-write-btn:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
+
+#yorumlar .rail-tools{margin:18px 0 14px}
+#yorumlar .rail-tools small{margin-right:auto;color:#bac6d2;font-size:13px}
+#yorumlar .rail{align-items:stretch}
+#yorumlar figure.g-review-card{margin:0;flex:0 0 calc((100% - 2 * var(--gap))/3);min-width:260px;background:#ffffff;border:1px solid #dadce0;border-radius:16px;padding:22px;display:flex;flex-direction:column;align-items:stretch;gap:14px;box-shadow:0 6px 20px -10px rgba(0,0,0,.35);scroll-snap-align:start;overflow-wrap:anywhere;transition:transform .2s ease,box-shadow .2s ease}
+#yorumlar figure.g-review-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(0,0,0,.42)}
+#yorumlar .g-card-head{display:flex;align-items:center;gap:12px;width:100%}
+#yorumlar .g-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#ffffff;font-weight:700;font-size:16px;flex-shrink:0;user-select:none}
+#yorumlar .g-av-blue{background:#1a73e8}
+#yorumlar .g-av-green{background:#188038}
+#yorumlar .g-av-orange{background:#e37400}
+#yorumlar figure.g-review-card figcaption{position:static;width:auto;padding:0;margin:0;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;background:none;text-align:left;letter-spacing:0;color:#202124}
+#yorumlar .g-name{font-weight:700;font-size:15px;color:#202124;line-height:1.25}
+#yorumlar .g-meta{font-size:12.5px;font-weight:400;color:#5f6368;line-height:1.25}
+#yorumlar .g-mini-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+#yorumlar .g-card-stars{display:inline-flex;align-items:center;gap:2px;letter-spacing:0;margin:0}
+#yorumlar figure.g-review-card blockquote{margin:0;font-size:15.5px;line-height:1.6;letter-spacing:0;color:#3c4043;max-height:none;overflow:visible}
+
+@media(max-width:960px){
+  #yorumlar figure.g-review-card{flex-basis:calc((100% - var(--gap))/2)}
 }
-#yorumlar figure{height:auto;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px}
-#yorumlar figcaption{position:static;width:auto;padding:0;margin-right:auto;letter-spacing:0;text-align:left;color:inherit;background:none}
-#yorumlar figure>span{margin:0}
-#yorumlar blockquote{flex-basis:100%;margin-top:14px}
-@media(max-width:760px){#yorumlar small{flex-basis:auto;font-size:12px}#yorumlar figure>span{letter-spacing:1px}}
+@media(max-width:680px){
+  .g-summary-bar{padding:18px;gap:14px}
+  .g-write-btn{width:100%}
+  #yorumlar figure.g-review-card{flex-basis:86%}
+  #yorumlar .rail-tools{flex-wrap:wrap}
+  #yorumlar .rail-tools small{flex-basis:100%;font-size:12px}
+}
