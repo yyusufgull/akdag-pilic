@@ -75,3 +75,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #
 @keyframes appear{from{transform:translateY(10px);opacity:0}}
 .catalog-card,.certificate-card,.catalog-intro{animation:appear .32s ease-out}
 }
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  @keyframes turnPage{from{transform:perspective(1200px) rotateY(var(--angle)) scale(.94);opacity:.55}to{transform:perspective(1200px) rotateY(0deg);opacity:1}}
+  .certificate-card{--angle:24deg;animation:turnPage linear both;animation-timeline:view();animation-range:cover 0% cover 30%}
+  .certificate-card:nth-child(even){--angle:-24deg}
+  .certificate-card:focus-within{animation:none}
+ }
+}

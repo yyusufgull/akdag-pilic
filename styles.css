@@ -167,3 +167,60 @@ h2>span>span{display:block}
     }
   }
 }
+
+/* Pre-rendered 3D views. The sheet stays at its intrinsic pixel density. */
+.model{display:block;position:relative;aspect-ratio:3/2;overflow:hidden;pointer-events:none;contain:paint}
+.model img{position:absolute;inset:0;width:600%;max-width:none;height:600%;animation:none;opacity:0}
+.model.ready img{opacity:1}
+.viewer{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse,#fffdf7,#e1cfa8);touch-action:pan-y;cursor:grab;user-select:none}
+.viewer:active{cursor:grabbing}
+.viewer:focus-visible{outline-offset:-5px}
+.viewer:not([hidden]){display:grid;align-items:center}
+.viewer .model{width:100%}
+.viewer .model:before,.road .model:before,.pin:before{
+ content:"";position:absolute;inset:73% 15% 5%;background:radial-gradient(ellipse,#41220e44,transparent 70%)
+}
+.viewer .failed:after{content:"Model yüklenemedi";position:absolute;inset:45% 0;text-align:center;color:var(--ink)}
+.view-switch{position:absolute;z-index:2;right:20px;top:20px;border:1px solid #fff8;background:var(--ink);color:var(--paper);font-weight:700;padding:12px 20px;border-radius:32px}
+.view-switch:before{content:"↻";margin-right:9px;font-size:19px}
+figcaption{z-index:1;pointer-events:none}
+.product{grid-template-columns:minmax(115px,16%) 26% 1fr auto;padding:14px 0}
+.road{max-width:440px;margin-top:24px;border-bottom:2px dashed #aa9c7a;overflow:clip}
+.truck{width:60%;margin:auto}
+.pin{width:165px;margin-top:24px}
+.model:not(:has(img)){visibility:hidden}
+@media(max-width:760px){
+ .product{grid-template-columns:29% 1fr;gap:10px;padding:24px 0}
+ .product .model{grid-row:1/3;align-self:center}
+ .product strong{grid-column:2}
+ .product h3{font-size:24px}
+ .product p{font-size:15px}
+ .view-switch{left:12px;right:auto;top:14px;font-size:14px;padding:9px 14px}
+ .viewer .model{width:min(100%,480px);justify-self:center}
+ figcaption{font-size:11px;right:10px;bottom:9px}
+ .pin{width:110px;position:absolute;right:0;bottom:0}
+ #iletisim-konum>div:first-child{position:relative}
+}
+@media(max-width:390px){.pin{position:relative;margin-top:0}}
+@media(prefers-reduced-motion:no-preference){
+ .viewer:not([hidden]){animation:rise .3s ease-out}
+ .model img{transition:opacity .24s}
+ @supports(animation-timeline:view()){
+  @keyframes depth{from{transform:perspective(950px) rotateX(16deg) translateZ(-80px)}}
+  #kalite-standartlari article{animation-name:depth}
+ }
+}
+
+.lightweight .product .model,.lightweight .road,.lightweight .pin{display:none}
+.lightweight .product{grid-template-columns:1fr 1fr auto}
+@media(max-width:760px){
+ .lightweight .product{display:block}
+ .lightweight .product p{margin:10px 0}
+}
+.stamp{z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  @keyframes floatPlate{from{translate:0 3%}to{translate:0 -3%}}
+  .viewer .model{animation:floatPlate linear both;animation-timeline:--hero;animation-range:exit 0% exit 95%}
+ }
+}
