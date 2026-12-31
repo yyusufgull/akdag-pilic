@@ -8,7 +8,6 @@
   const plate = stage.querySelector('.platter');
   const running = stage.querySelector('.running');
   const meter = stage.querySelector('.track span');
-  const label = stage.querySelector('.illustration');
   const enabled = matchMedia('(prefers-reduced-motion:no-preference) and (min-height:520px)');
   const clamp = n => Math.max(0,Math.min(1,n));
   const ramp = (p,a,b) => {
@@ -77,7 +76,6 @@
       const t=clamp((p-.407)/.087);
       running.style.transform='translate3d('+(innerWidth*.81-(sentence+innerWidth*.54)*t)+'px,-50%,0)';
     }
-    label.style.opacity=live ? 1 : 1-arrival;
     meter.textContent=p<.385?'01':p<.63?'02':p<.81?'03':'04';
   }
   function tick(now) {

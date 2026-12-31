@@ -136,36 +136,7 @@ document.querySelectorAll('.collection').forEach(section => {
   rail.addEventListener('scroll',update,{passive:true});
   prev.onclick = () => {manual();rail.scrollBy({left:-step*page})};
   next.onclick = () => {manual();rail.scrollBy({left:step*page})};
-  if(section.id==='yorumlar'){
-    const load = new IntersectionObserver(async ([entry])=>{
-      if(!entry.isIntersecting) return;
-      load.disconnect();
-      try {
-        const response=await fetch('/api/reviews',{signal:AbortSignal.timeout(8000)});
-        if(!response.ok) return;
-        const data=await response.json();
-        const reviews=data.filter(r=>r.author && r.text && Number.isInteger(r.rating) && r.rating>=1 && r.rating<=5);
-        if(!reviews.length) return;
-        items=reviews.map(r=>{
-          const card=cards[0].cloneNode(true);
-          const author=document.createElement(r.uri?.startsWith('https://')?'a':'span');
-          if(author.tagName==='A') author.href=r.uri;
-          author.textContent=r.author;
-          card.querySelector('figcaption').replaceChildren(author);
-          const stars=card.querySelector(':scope > span');
-          stars.textContent='★'.repeat(r.rating)+'☆'.repeat(5-r.rating);
-          stars.setAttribute('aria-label','5 üzerinden '+r.rating+' yıldız');
-          card.querySelector('blockquote').textContent='“'+r.text+'”';
-          return card;
-        });
-        rail.replaceChildren(...items);
-        tools.querySelector('small').textContent='En alakalı yorumlar';
-        measure();
-      } catch { /* Keep the original excerpts when offline or unconfigured. */ }
-    },{rootMargin:'450px'});
-    load.observe(section);
-    return;
-  }
+  if (!dialog) return;
   const picker = document.createElement('select');
   if(filters.length){
     picker.className='category-picker';
@@ -204,7 +175,7 @@ document.querySelectorAll('.collection').forEach(section => {
     if(expand){
       dialog.querySelector('h3').textContent=thumb.alt;
       dialog.querySelector('a').href=item.href;
-      caption=item.dataset.group+' · '+item.querySelector('small').textContent;
+      caption=[item.dataset.group,item.querySelector('small')?.textContent].filter(Boolean).join(' · ');
     }
     dialog.querySelector('span').textContent=(current+1)+' / '+items.length+' · '+caption;
     back.disabled=forward.disabled=items.length===1;

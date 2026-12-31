@@ -115,7 +115,6 @@ h3{font-size:clamp(30px,3.35vw,60px)}
 .words small{color:#ffe6bb;font-size:clamp(12px,1.05vw,18px);letter-spacing:.06em}
 .words p{font-size:clamp(18px,1.5vw,30px);line-height:1.39}
 .words .pill-link{text-shadow:none}
-.illustration{position:absolute;right:5%;bottom:5%;line-height:32px;font-size:12px;color:#efe6d9}
 .running{font-size:clamp(100px,15vw,300px);text-shadow:0 5px 36px #0003}
 .counter-img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
 
@@ -134,7 +133,6 @@ h3{font-size:clamp(30px,3.35vw,60px)}
  .words h1,.words h2{font-size:clamp(33px,min(11.6vw,6.6svh),60px)}
  .words small{font-size:12px}
  .words p{font-size:clamp(15px,4.1vw,19px);line-height:1.35}
- .illustration{bottom:1.2%;right:4%;font-size:10px;line-height:1.2;color:#d6cdbf}
  .track{display:flex;left:5%;bottom:3%;font-size:11px;gap:5px}
  .down{left:auto;right:5%;transform:none;bottom:3.9%}
  .counter-img{grid-row:1/3}
