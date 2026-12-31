@@ -23,7 +23,8 @@ document.querySelector('form').addEventListener('submit', event => {
     label.firstChild.textContent + ': ' + label.control.value.trim());
   location.assign(form.action + '?text=' + encodeURIComponent(['Merhaba, toptan fiyat almak istiyorum.', ...lines].join('\n')));
 });
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// Native timelines handle both scroll directions. Older browsers reveal once.
+if (!CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -31,5 +32,5 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
       observer.unobserve(entry.target);
     }
   });
-  document.querySelectorAll('.block h2,.product').forEach(item => observer.observe(item));
+  document.querySelectorAll('.block h2,.product,#farkimiz article').forEach(item => observer.observe(item));
 }
