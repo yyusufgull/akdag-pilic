@@ -34,36 +34,102 @@ if (!CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in win
   });
   document.querySelectorAll('.block h2,.product,#farkimiz article').forEach(item => observer.observe(item));
 }
-// Gallery links still open their full image when dialog support is unavailable.
-(() => {
-  const dialog = document.querySelector('#galeri dialog');
-  if (!dialog.showModal) return;
-  const photos = [...document.querySelectorAll('.photo')];
+// Shared controls for both the product catalogue and gallery.
+document.querySelectorAll('.collection').forEach(section => {
+  const rail = section.querySelector('.rail');
+  const cards = [...rail.children];
+  const tools = section.querySelector('.rail-tools');
+  const [prev,next] = tools.querySelectorAll('button');
+  const output = tools.querySelector('output');
+  const expand = section.querySelector('.expand');
+  const dialog = section.querySelector('dialog');
+  const [close,back,forward] = dialog.querySelectorAll('button');
   const image = dialog.querySelector('img');
-  const [close,previous,next] = dialog.querySelectorAll('button');
-  let index = 0, startX;
-  function show(i) {
-    index=(i+photos.length)%photos.length;
-    image.src=photos[index].href;
-    image.alt=photos[index].querySelector('img').alt;
-    dialog.querySelector('span').textContent=(index+1)+' / '+photos.length+' · '+image.alt;
+  const filters = [...section.querySelectorAll('.filters button')];
+  let items = cards, current = 0, step = 1, page = 1;
+  function update() {
+    const start = Math.max(0,Math.round(rail.scrollLeft / step));
+    const end = Math.min(items.length,start+page);
+    output.textContent = rail.classList.contains('grid') ? items.length+' ürün' :
+      (start+1===end ? end : (start+1)+'–'+end)+' / '+items.length;
+    prev.disabled = rail.scrollLeft < 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth-2;
   }
-  photos.forEach((photo,i)=>photo.addEventListener('click', event=>{
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    show(i);
+  function measure() {
+    const gap = parseFloat(getComputedStyle(rail).columnGap)||0;
+    step = items[0].getBoundingClientRect().width+gap;
+    page = Math.max(1,Math.floor((rail.clientWidth+gap+1)/step));
+    update();
+  }
+  new ResizeObserver(measure).observe(rail);
+  rail.addEventListener('scroll',update,{passive:true});
+  prev.onclick = () => rail.scrollBy({left:-step*page});
+  next.onclick = () => rail.scrollBy({left:step*page});
+  const picker = document.createElement('select');
+  if(filters.length){
+    picker.className='category-picker';
+    picker.setAttribute('aria-label','Ürün kategorisi');
+    filters.forEach((button,i)=>picker.add(new Option(i?button.textContent:'Tüm kategoriler',i)));
+    filters[0].parentElement.after(picker);
+    picker.onchange=()=>filters[picker.selectedIndex].click();
+  }
+  filters.forEach((button,i)=>button.onclick = () => {
+    picker.selectedIndex=i;
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    items=cards.filter(card=>{
+      card.hidden = i!==0 && card.dataset.group!==button.textContent;
+      return !card.hidden;
+    });
+    rail.scrollTo({left:0,behavior:'instant'});
+    measure();
+  });
+  if(expand) expand.onclick = () => {
+    const grid=rail.classList.toggle('grid');
+    expand.textContent=grid?'Kaydırmalı görünüm':'Tümünü göster';
+    expand.setAttribute('aria-pressed',String(grid));
+    tools.classList.toggle('simple',grid);
+    measure();
+  };
+  measure();
+  if(!dialog.showModal) return;
+  function show(index) {
+    current=(index+items.length)%items.length;
+    const item=items[current], thumb=item.querySelector('img');
+    image.src=expand?thumb.src:item.href;
+    image.alt=thumb.alt;
+    let caption=thumb.alt;
+    if(expand){
+      dialog.querySelector('h3').textContent=thumb.alt;
+      dialog.querySelector('a').href=item.href;
+      caption=item.dataset.group+' · '+item.querySelector('small').textContent;
+    }
+    dialog.querySelector('span').textContent=(current+1)+' / '+items.length+' · '+caption;
+    back.disabled=forward.disabled=items.length===1;
+  }
+  cards.forEach(card=>card.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey) return;
+    e.preventDefault();
+    show(items.indexOf(card));
     dialog.showModal();
   }));
   close.onclick=()=>dialog.close();
-  previous.onclick=()=>show(index-1);
-  next.onclick=()=>show(index+1);
+  back.onclick=()=>show(current-1);
+  forward.onclick=()=>show(current+1);
   dialog.addEventListener('keydown',e=>{
-    if (e.key==='ArrowRight') next.click();
-    if (e.key==='ArrowLeft') previous.click();
+    if(e.key==='ArrowLeft') back.click();
+    if(e.key==='ArrowRight') forward.click();
   });
-  image.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
+  dialog.addEventListener('close',()=>{
+    const card=items[current];
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  });
+  let start;
+  image.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
   image.addEventListener('touchend',e=>{
-    const dx=e.changedTouches[0].clientX-startX;
-    if (Math.abs(dx)>50) show(index-Math.sign(dx));
+    if(!start)return;
+    const end=e.changedTouches[0], dx=end.clientX-start.clientX;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(end.clientY-start.clientY))show(current-Math.sign(dx));
+    start=null;
   });
-})();
+});

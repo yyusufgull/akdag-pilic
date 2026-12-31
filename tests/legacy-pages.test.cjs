@@ -52,3 +52,16 @@ test('iletişim ve sipariş bağlantıları güncel', () => {
   assert.match(html,/Marmara Zeytin İşletmeleri/);
   assert.doesNotMatch(html,/trendyol\.com|getir\.com|id="tarifler"/i);
 });
+
+test('Ana sayfa katalogdaki her ürünü ve bağlantısını içeriyor',()=>{
+  const html=read('index.html');
+  const cards=[...html.matchAll(/class="cut" data-group="([^"]+)" href="([^"]+)"><img [^>]*src="([^"]+)"[^>]*>.*?<h3>(.*?)<\/h3>/g)];
+  assert.equal(cards.length,28);
+  const catalog=read('urunler.html');
+  for(const [,category,url,image,title] of cards){
+    assert.ok(catalog.includes('data-category="'+category+'"'));
+    assert.ok(catalog.split('</article>').some(card=>card.includes('<h2>'+title+'</h2>') && card.includes('href="'+url+'"') && card.includes('data-category="'+category+'"')));
+    assert.ok(fs.existsSync(path.join(root,image)));
+  }
+  assert.equal(new Set(cards.map(c=>c[4])).size,28);
+});
