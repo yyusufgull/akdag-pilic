@@ -6,6 +6,8 @@
   const canvas = stage.querySelector('canvas');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || navigator.connection?.saveData || !window.IntersectionObserver) return;
+  if(!matchMedia('(min-height:620px)').matches) return;
+  const story=document.querySelector('#yolculuk');
   await image.decode().catch(() => {});
   if (!image.naturalWidth) return;
   const gl = canvas.getContext('webgl', {
@@ -80,20 +82,22 @@
   }
   if (gl.getError() !== gl.NO_ERROR) return;
   gl.enable(gl.DEPTH_TEST);
-  const progress=gl.getUniformLocation(program,'progress');
+  const locationProgress=gl.getUniformLocation(program,'progress');
   let active=false, pending=0, last=-1;
   function draw() {
     pending=0;
     if (!active || reduced.matches || gl.isContextLost()) return;
-    const rect=stage.getBoundingClientRect();
-    const value=Math.min(1,Math.max(0,scrollY/Math.max(1,rect.bottom+scrollY-80)));
-    const width=Math.min(mobile?640:1080,Math.round(rect.width*Math.min(devicePixelRatio,2)));
+
+    const progress=scrollY/Math.max(1,story.offsetHeight-story.firstElementChild.offsetHeight);
+    if(progress<.74 || progress>1.35) return;
+    const value=Math.min(1,Math.max(0,(progress-.76)*1.75));
+    const width=Math.min(mobile?640:1080,Math.round(stage.clientWidth*Math.min(devicePixelRatio,2)));
     if (width!==canvas.width) {
       canvas.width=canvas.height=width;
       gl.viewport(0,0,width,width);
     } else if (value===last && stage.classList.contains('live')) return;
     last=value;
-    gl.uniform1f(progress,value);
+    gl.uniform1f(locationProgress,value);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
     stage.classList.add('live');

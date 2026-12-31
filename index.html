@@ -32,6 +32,7 @@
   <meta property="og:site_name" content="Akdağ Tavuk"/>
   <meta property="og:image" content="https://akdagtavuk.com/assets/firin-1254.webp"/>
   <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="journey.css"/>
   <script defer src="app.js"></script>
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -56,39 +57,65 @@
 <header><div class="wrap bar">
 <a href="#bas"><img width="190" height="44" src="assets/brand-legacy-light.svg" alt="Akdağ Tavuk"></a>
 <nav id="menu" aria-label="Ana menü">
-<a href="urunler.html">Ürünler</a><a href="#kalite-standartlari">Hakkımızda</a>
+<a href="urunler.html">Ürünler</a><a href="#kalite-standartlari">Yolculuğumuz</a>
 <a href="#galeri">Galeri</a><a href="belgeler.html">Belgeler</a><a href="#toptan-form">Toptan satış</a><a href="#iletisim-konum">İletişim</a>
 </nav>
 <a class="call" aria-label="Akdağ Tavuk telefonla ara" href="tel:+905377914642"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4Q3 2 8 3L10 8 7 11Q9 15 13 17L16 14 21 16Q22 21 19 21C11 21 3 13 3 4Z"/></svg><span>0537 791 46 42</span></a>
 <button class="toggle" aria-expanded="false" aria-controls="menu">Menü</button>
 </div></header>
 <main>
-<section class="hero">
-<div class="copy"><div class="eyebrow">Orhangazi / Bursa</div>
-<h1>Her sabah<br><em>taze tavuk.</em></h1>
-<p>30 yıldır Orhangazi’de sofranız ve işletmeniz için günlük piliç hazırlıyoruz. Kesimi siz seçin, biz hazırlayalım.</p>
-<div class="actions"><a class="btn" href="#urunler">Ürünleri keşfet <span>↓</span></a><a class="link" href="https://wa.me/905377914642">WhatsApp’tan yaz ↗</a></div>
+<section id="yolculuk" aria-label="İmalathaneden sofraya">
+<div class="stage">
+<div class="wash"></div>
+<div class="scene">
+<div class="cargo" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/3d/case-sm.webp"><img src="assets/3d/case.webp" fetchpriority="high" alt=""></picture></div>
+<div class="van" aria-hidden="true"><img src="assets/3d/truck.webp" alt=""></div>
+<img class="store" src="assets/magaza.png" alt="Akdağ Tavuk Arapzade mağazası" decoding="async">
+<div class="platter"><img src="assets/roast-sm.webp" width="640" height="640" alt="Fırında bütün piliç servis önerisi"><canvas aria-hidden="true"></canvas></div>
 </div>
-<figure>
-<div class="platter"><img src="assets/roast.webp" srcset="assets/roast-sm.webp 640w, assets/roast.webp 1160w" sizes="(max-width:760px) 95vw, 46vw" width="1160" height="1160" fetchpriority="high" alt="Biberiye ve limonla fırınlanmış bütün piliç"><canvas aria-hidden="true"></canvas></div>
-<figcaption>Servis önerisi · Bütün piliç</figcaption>
-</figure>
-<div class="stamp" aria-hidden="true">★<b>30</b>YILLIK<br>TECRÜBE</div>
+<div class="words"><div><small>Akdağ Tavuk &nbsp; / &nbsp; Orhangazi</small><h1>İmalathaneden<br>sofranıza.</h1></div><p>Çeltikçi’de sabah altıda başlayan bir günün izini sürün.</p></div>
+<div class="words"><div><small>01 &nbsp; / &nbsp; Hazırlık</small><h2>Saat 06.00</h2></div><p>İmalathanede piliçleri ayırıyor, siparişe göre hazırlıyoruz.</p></div>
+<div class="words"><div><small>02 &nbsp; / &nbsp; Sevkiyat</small><h2>0 °C ile<br>+4 °C</h2></div><p>Kasalarımız soğutmalı araçlarla Arapzade’ye doğru yola çıkıyor.</p></div>
+<div class="words"><div><small>03 &nbsp; / &nbsp; Arapzade</small><h2>Saat 09.00</h2></div><p>Tezgâh hazır. Tavuğunuzu seçin, kesimini bize bırakın.</p></div>
+<div class="words"><div><small>04 &nbsp; / &nbsp; Sofranızda</small><h2>Afiyet<br>olsun.</h2></div><div><p>30 yıldır Orhangazi’de aynı sofrayı paylaşıyoruz.</p><a class="pill-link" href="#urunler">Ürünlere bakın ↗</a></div></div>
+<div class="running" aria-hidden="true">Çeltikçi’den Arapzade’ye.</div>
+<div class="track"><span>01</span><i></i><span>04</span></div>
+<a class="down" href="#kalite-standartlari"><b>↓</b> Yolculuğu keşfedin</a>
+</div>
 </section>
+<section id="kalite-standartlari" class="wrap block">
+<div id="farkimiz" class="eyebrow">01 &nbsp; / &nbsp; Yolculuğumuz</div>
+<h2>Bir gün, dört durak.</h2>
+<div class="chapters" id="duraklar">
+<article class="chapter">
+<div class="still"><img loading="lazy" decoding="async" src="assets/hazirlik.webp" alt="İmalathanede gün başlıyor."><small>Temsili görsel</small></div>
+<div class="note"><small>01 &nbsp; / &nbsp; Çeltikçi · 06.00</small>
+<h3>İmalathanede gün başlıyor.</h3><p>Veteriner hekim kontrolünden geçen piliçleri günlük hazırlıyoruz. Bonfileyi ayırıyor, kanadı ve pirzolayı siparişe göre porsiyonluyoruz.</p><strong>Kesim ve porsiyonlama</strong><a href="belgeler.html" class="pill-link">Belgelerimiz ↗</a></div>
+</article>
+<article class="chapter">
+<div class="still"><img loading="lazy" decoding="async" src="assets/sevkiyat.webp" alt="Kasalar yola çıkıyor."><small>Temsili görsel</small></div>
+<div class="note"><small>02 &nbsp; / &nbsp; Soğuk zincir · 0 °C – +4 °C</small>
+<h3>Kasalar yola çıkıyor.</h3><p>Soğutmalı araçlarımızla Orhangazi’deki mağazamıza ve çevre ilçelerdeki işletmelere sevkiyat yapıyoruz. Taşıma boyunca sıcaklığı 0 °C ile +4 °C arasında tutuyoruz.</p><strong>Orhangazi, Gemlik, İznik, Bursa ve Yalova</strong><a href="#toptan-form" class="pill-link">Toptan fiyat alın ↗</a></div>
+</article>
+<article class="chapter">
+<div class="still"><img loading="lazy" decoding="async" src="assets/magaza.png" alt="Tezgâhta sıra sizde."></div>
+<div class="note"><small>03 &nbsp; / &nbsp; Arapzade · 09.00</small>
+<h3>Tezgâhta sıra sizde.</h3><p>Mağazamızın kapılarını sabah dokuzda açıyoruz. Ne pişireceğinizi söyleyin, tavuğunuzu dilediğiniz gibi hazırlayalım.</p><strong>Mağaza 09.00 – 20.00</strong><a href="#iletisim-konum" class="pill-link">Mağazayı bulun ↗</a></div>
+</article>
+<article class="chapter">
+<div class="still"><img loading="lazy" decoding="async" src="assets/firin-1254.webp" alt="Son dokunuş sizin."><small>Servis önerisi</small></div>
+<div class="note"><small>04 &nbsp; / &nbsp; Akşam · Sofranızda</small>
+<h3>Son dokunuş sizin.</h3><p>Bütün piliç için fırın, kanat için mangal, bonfile için tava. İsterseniz ızgaralık parçaları zeytinyağı ve baharatlarla biz marine edelim.</p><strong>Bütün piliç, bonfile ve ızgaralıklar</strong><a href="#urunler" class="pill-link">Ürünleri keşfedin ↗</a></div>
+</article>
+</div></section>
 <section class="wrap block" id="urunler">
-<div class="eyebrow">Tezgâhtan</div><div class="row"><h2>Bugün ne pişirsek?</h2><a class="link" href="urunler.html">Tüm ürünler (28) ↗</a></div>
+<div class="eyebrow">02 &nbsp; / &nbsp; Tezgâhtan</div><div class="row"><h2>Bugün ne pişirsek?</h2><a class="link" href="urunler.html">Tüm ürünler (28) ↗</a></div>
 <a class="product" href="https://wa.me/905377914642?text=Merhaba%2C%20B%C3%BCt%C3%BCn%20pili%C3%A7%20i%C3%A7in%20fiyat%20ve%20stok%20bilgisi%20alabilir%20miyim%3F"><img class="dish" loading="lazy" width="160" height="160" src="assets/roast-sm.webp" alt="Servis önerisi"><h3>Bütün piliç</h3><p>Fırında veya tencerede pişirmeye hazır, temizlenmiş bütün piliç.</p><strong>Fiyat sor ↗</strong></a>
 <a class="product" href="https://wa.me/905377914642?text=Merhaba%2C%20G%C3%B6%C4%9F%C3%BCs%20bonfile%20i%C3%A7in%20fiyat%20ve%20stok%20bilgisi%20alabilir%20miyim%3F"><img class="dish" loading="lazy" width="160" height="160" src="assets/fillet.webp" alt="Servis önerisi"><h3>Göğüs bonfile</h3><p>Sote ve şiş için yağ ve kıkırdaktan arındırılmış göğüs eti.</p><strong>Fiyat sor ↗</strong></a>
 <a class="product" href="https://wa.me/905377914642?text=Merhaba%2C%20Kanat%20ve%20pirzola%20i%C3%A7in%20fiyat%20ve%20stok%20bilgisi%20alabilir%20miyim%3F"><img class="dish" loading="lazy" width="160" height="160" src="assets/wing.webp" alt="Servis önerisi"><h3>Kanat ve pirzola</h3><p>Izgara için sade ya da zeytinyağı ve baharatlarla marine edilmiş.</p><strong>Fiyat sor ↗</strong></a>
 </section>
-<div class="sand"><section id="kalite-standartlari" class="wrap block split">
-<div><div class="eyebrow">Akdağ Tavuk</div><h2><span><span>Orhangazi’de</span></span> <span><span>30 yıldır.</span></span></h2><a class="link" href="belgeler.html">Belgelerimizi inceleyin ↗</a><div class="road"><span class="model truck" data-model="truck" aria-hidden="true"></span></div></div>
-<div id="farkimiz"><article><h3>Günlük hazırlık</h3><p>Çeltikçi’deki imalathanemizde veteriner hekim kontrolünden geçen ürünleri günlük hazırlıyor, Arapzade’deki mağazamıza ve işletmelere ulaştırıyoruz.</p></article>
-<article><h3>Soğuk zincir</h3><p>Sevkiyatta ürünleri soğutmalı araçlarımızla 0 °C ile +4 °C arasında taşıyoruz.</p></article>
-<article><h3>İsteğe göre kesim</h3><p>Kemiksizleştirme, porsiyonlama ve marinasyonu mutfağınızın ihtiyacına göre yapıyoruz.</p></article></div>
-</section></div>
 <div class="dark"><section class="wrap block split" id="toptan-form">
-<div><div class="eyebrow">Toptan satış</div><h2><span><span>İşletmeniz için</span></span> <span><span><em>fiyat alın.</em></span></span></h2><p>Orhangazi, Gemlik, İznik, Yalova ve Bursa’daki restoran, kasap ve marketlere düzenli sevkiyat yapıyoruz.</p><p>Formu doldurun, hazırlanan mesajı WhatsApp’ta kontrol edip gönderin.</p></div>
+<div><div class="eyebrow">03 &nbsp; / &nbsp; Toptan satış</div><h2><span><span>İşletmeniz için</span></span> <span><span><em>fiyat alın.</em></span></span></h2><p>Orhangazi, Gemlik, İznik, Yalova ve Bursa’daki restoran, kasap ve marketlere düzenli sevkiyat yapıyoruz.</p><p>Formu doldurun, hazırlanan mesajı WhatsApp’ta kontrol edip gönderin.</p></div>
 <form id="contact-form" action="https://wa.me/905377914642">
 <label>Adınız veya işletmeniz<input required autocomplete="name" maxlength="80"></label>
 <label>Telefon<input required type="tel" autocomplete="tel" pattern="[+0-9 ()-]{10,20}"></label>
@@ -111,8 +138,8 @@
 <button class="btn">WhatsApp’ta devam et ↗</button>
 </form></section></div>
 <section id="galeri" class="block wrap" aria-labelledby="gallery-title">
-<div class="eyebrow">Galeri</div>
-<h2 id="gallery-title">Dükkândan sofraya.</h2>
+<div class="eyebrow">04 &nbsp; / &nbsp; Galeri</div>
+<h2 id="gallery-title">Akdağ’dan kareler.</h2>
 <div class="photos">
 <a href="assets/magaza.png" class="photo"><img loading="lazy" decoding="async" src="assets/magaza.png" alt="Orhangazi · Arapzade mağazamız"><span>Orhangazi · Arapzade mağazamız</span></a>
 <a href="assets/firin-1254.webp" class="photo"><img loading="lazy" decoding="async" src="assets/firin-1254.webp" alt="Bütün piliç · Servis önerisi"><span>Bütün piliç · Servis önerisi</span></a>
@@ -127,7 +154,7 @@
 </section>
 <section class="wrap block split" id="iletisim-konum">
 <div><div class="eyebrow">İletişim</div><h2><span><span>Mağazamıza</span></span> <span><span>bekleriz.</span></span></h2><a class="link" href="tel:+905377914642">+90 537 791 46 42</a>
-<p><a class="link" href="https://g.page/r/CRQ-xql7Wqf7EBM/review">Google’da yorum yaz ↗</a></p><span class="model pin" data-model="pin" aria-hidden="true"></span></div>
+<p><a class="link" href="https://g.page/r/CRQ-xql7Wqf7EBM/review">Google’da yorum yaz ↗</a></p></div>
 <div><h3>Mağaza · 09.00 – 20.00</h3><p>Arapzade Mahallesi, Osmanbey Caddesi No: 5 D: Akdağ, Orhangazi / Bursa</p>
 <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Akda%C4%9F+Tavuk+Orhangazi+Bursa">Yol tarifi al ↗</a>
 <h3>İmalathane · 06.00 – 20.00</h3><p>Marmara Zeytin İşletmeleri Merkezi 7-8 Outlet Binaları No: 6, Çeltikçi / Orhangazi</p>
@@ -141,5 +168,5 @@
 </main>
 <footer class="dark"><div class="wrap row"><b>Akdağ Tavuk · Orhangazi</b><a href="#sss">Sıkça sorulan sorular</a><a href="#bas">Başa dön ↑</a></div></footer>
 <script src="platter.js" defer></script>
-<script src="motion.js" defer></script>
+<script src="journey.js" defer></script>
 </body></html>
