@@ -35,7 +35,8 @@ test('Google işletme yorumu ve yerel işletme verileri', () => {
   const html = read('index.html');
   assert.ok(html.includes('id="galeri"'));
   assert.ok(html.includes('href="#galeri"'));
-  assert.equal((html.match(/class="photo"/g)||[]).length,4);
+  assert.equal((html.match(/class="photo"/g)||[]).length,7);
+  for (const [,image] of html.matchAll(/href="(assets[^"]+)" class="photo"/g)) assert.ok(fs.existsSync(path.join(root,image)));
   assert.ok(!html.includes('view-switch'));
   assert.ok(fs.existsSync(path.join(root,'assets/magaza.png')));
   assert.ok(html.includes('href="https://g.page/r/CRQ-xql7Wqf7EBM/review"'));

@@ -14,15 +14,10 @@ h3{font-size:clamp(30px,3.35vw,60px)}
 .wash,.wash:before,.wash:after{position:absolute;inset:0;content:"";pointer-events:none}
 .wash{background:radial-gradient(ellipse at 52% 38%,#a57b4c 0,#60432c 40%,#34261c 74%,#261d19);}
 .wash:before{opacity:var(--night,0);background:radial-gradient(ellipse at center,#294c75,#0c172c 75%)}
-.wash:after{background:repeating-linear-gradient(124deg,transparent 6%,#0c08052e 11%,transparent 19%,#1f140c38 26%,transparent 32%);filter:blur(24px)}
 .scene{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .scene:before{content:"";position:absolute;width:46%;height:27%;top:57%;background:radial-gradient(ellipse,#0009,transparent 67%);transform:rotate(-9deg)}
 .scene>*{position:absolute;width:min(46vw,81svh,840px)}
-.cargo,.van{overflow:hidden;aspect-ratio:60/47}
-.van{aspect-ratio:1.5}
-.cargo img,.van img{width:600%;height:600%;position:absolute;inset:0;max-width:none}
 .scene .platter{width:min(39vw,63svh);aspect-ratio:1}
-.van,.scene .platter{opacity:0}
 .words{position:absolute;inset:0 5%;display:grid;align-items:center;grid-template-columns:35% 25%;justify-content:space-between;pointer-events:none}
 .words>*:last-child{justify-self:end;width:88%;max-width:325px}
 .words small,.note small{font-size:clamp(12px,1vw,17px);font-weight:500;letter-spacing:.025em;display:block;margin-bottom:20px}
@@ -79,7 +74,7 @@ h3{font-size:clamp(30px,3.35vw,60px)}
  .product h3{letter-spacing:-.04em}
 }
 @media(prefers-reduced-motion:no-preference) and (min-height:620px){
- .story-on #yolculuk{height:410svh}
+ .story-on #yolculuk{height:465svh}
  .story-on .stage{min-height:0}
  @supports(animation-timeline:view()){
   @keyframes arrive{from{transform:scale(1.15)}to{transform:scale(1)}}
@@ -96,7 +91,6 @@ h3{font-size:clamp(30px,3.35vw,60px)}
 
 
 .scene .platter:not(.live) img{animation:none}
-.cargo picture{display:contents}
 
 .scene .store{opacity:0;width:min(29vw,44svh);border-radius:12px;box-shadow:0 25px 60px #0006}
 @media(max-width:760px){
@@ -106,4 +100,47 @@ h3{font-size:clamp(30px,3.35vw,60px)}
  .scene .platter{width:30svh;top:47%}
  .words{inset:4% 5% 12%}
  .words p{font-size:15px}
+}
+
+/* Full-width photographic cuts. Keep the logo and product clear at phone widths. */
+.scene .shot,.scene .shade{
+ position:absolute;inset:0;width:100%;height:100%;max-height:none;translate:none;
+}
+.shot{overflow:hidden}
+.shot:not(:first-child),.scene .platter{opacity:0}
+.shot img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 47%}
+.shade{background:linear-gradient(0deg,#050d13eb,transparent 46%),linear-gradient(90deg,#07101088,transparent 40%,transparent 70%,#04101880)}
+.words{align-items:end;bottom:14%;grid-template-columns:46% 29%;text-shadow:0 2px 18px #0008}
+.words h1{font-size:clamp(44px,5.05vw,108px)}
+.words small{color:#ffe6bb;font-size:clamp(12px,1.05vw,18px);letter-spacing:.06em}
+.words p{font-size:clamp(18px,1.5vw,30px);line-height:1.39}
+.words .pill-link{text-shadow:none}
+.illustration{position:absolute;right:5%;bottom:5%;line-height:32px;font-size:12px;color:#efe6d9}
+.running{font-size:clamp(100px,15vw,300px);text-shadow:0 5px 36px #0003}
+.counter-img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.instagram{margin-bottom:24px;color:var(--gold)}
+.photo img{object-position:center 55%}
+@media(min-width:761px){
+ .words:nth-of-type(6),.words:nth-of-type(7){align-items:center;bottom:0;grid-template-columns:32% 27%}
+}
+@media(max-width:760px){
+ .stage{background:#071310}
+ .scene .shot{background:linear-gradient(#071613,#132322 50%,#051010)}
+ .shot img{object-position:center}
+ .scene .shot{display:grid;grid-template:100% / minmax(0,1fr);align-items:center}
+ .scene .shot img{width:100%;min-width:0;grid-area:1 / 1;height:min(84vw,53svh);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+ .shade{background:linear-gradient(0deg,#03091088,transparent 36%,transparent 70%,#07100a44)}
+ .words{align-items:center;bottom:13%;inset-inline:5%}
+ .words h1,.words h2{font-size:clamp(33px,min(11.6vw,6.6svh),60px)}
+ .words small{font-size:12px}
+ .words p{font-size:clamp(15px,4.1vw,19px);line-height:1.35}
+ .illustration{bottom:1.2%;right:4%;font-size:10px;line-height:1.2;color:#d6cdbf}
+ .track{display:flex;left:5%;bottom:3%;font-size:11px;gap:5px}
+ .down{left:auto;right:5%;transform:none;bottom:3.9%}
+ .counter-img{grid-row:1/3}
+ .running{font-size:22vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ .stage .words{perspective:1000px}
+ .stage .words>*{backface-visibility:hidden}
 }
