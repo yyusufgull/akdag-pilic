@@ -21,13 +21,6 @@
       return [model, clamp((height - rect.top) / (height + rect.height))];
     });
     for (const [model, progress] of positions) {
-      if (model === hero) {
-        if (!viewer.hasPointerCapture(pointerId) && !hero.manual) {
-          const turn = Math.round((scrollY - originY) / Math.max(innerHeight, 1) * 28);
-          paint(hero, ((originFrame + turn) % 36 + 36) % 36);
-        }
-        continue;
-      }
       const truck = model.dataset.model === 'truck';
       const frame = model.dataset.model === 'pin'
         ? Math.round(34 + progress * 9)
@@ -51,12 +44,6 @@
     model.append(img);
     paint(model, 0);
   }
-  const viewer = document.querySelector('.viewer');
-  const control = document.querySelector('.view-switch');
-  const hero = viewer.firstElementChild;
-  const caption = document.querySelector('figcaption');
-  const original = caption.textContent;
-  if (matchMedia('(max-width:760px)').matches || saving) hero.dataset.model = 'whole';
   if (saving || !('IntersectionObserver' in window)) document.body.classList.add('lightweight');
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
@@ -69,51 +56,10 @@
       schedule();
     });
     document.querySelectorAll('.model').forEach(model => {
-      if (model === hero || !saving) observer.observe(model);
+      if (!saving) observer.observe(model);
     });
     addEventListener('scroll', schedule, {passive:true});
     addEventListener('resize', schedule);
     reduced.addEventListener('change', schedule);
   }
-  control.hidden = false;
-  control.addEventListener('click', () => {
-    const open = viewer.hidden;
-    if (open) {
-      load(hero);
-      originY = scrollY;
-      originFrame = hero.frame;
-      hero.manual = false;
-    }
-    viewer.hidden = !open;
-    control.setAttribute('aria-pressed', String(open));
-    control.textContent = open ? 'Fotoğrafa dön' : '3D incele';
-    caption.textContent = open ? 'Döndürmek için sürükleyin veya ok tuşlarını kullanın' : original;
-    if (open) viewer.focus({preventScroll:true});
-  });
-  viewer.tabIndex = 0;
-  viewer.setAttribute('role','group');
-  viewer.setAttribute('aria-label','Bütün piliç modeli. Sağ ve sol oklarla döndürün.');
-  let start, angle, originY, originFrame, pointerId = 0;
-  viewer.addEventListener('pointerdown', e => {
-    pointerId = e.pointerId;
-    start = e.clientX;
-    angle = hero.frame;
-    viewer.setPointerCapture(e.pointerId);
-  });
-  viewer.addEventListener('pointermove', e => {
-    if (!viewer.hasPointerCapture(e.pointerId)) return;
-    const delta = Math.round((e.clientX - start) * 36 / viewer.clientWidth);
-    if (delta) hero.manual = true;
-    paint(hero, ((angle + delta) % 36 + 36) % 36);
-  });
-  viewer.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      hero.manual = true;
-      paint(hero,(hero.frame + (e.key === 'ArrowLeft' ? 35 : 1)) % 36);
-    } else if (e.key === 'Escape') {
-      control.click();
-      control.focus();
-    }
-  });
 })();

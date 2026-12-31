@@ -34,3 +34,36 @@ if (!CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in win
   });
   document.querySelectorAll('.block h2,.product,#farkimiz article').forEach(item => observer.observe(item));
 }
+// Gallery links still open their full image when dialog support is unavailable.
+(() => {
+  const dialog = document.querySelector('#galeri dialog');
+  if (!dialog.showModal) return;
+  const photos = [...document.querySelectorAll('.photo')];
+  const image = dialog.querySelector('img');
+  const [close,previous,next] = dialog.querySelectorAll('button');
+  let index = 0, startX;
+  function show(i) {
+    index=(i+photos.length)%photos.length;
+    image.src=photos[index].href;
+    image.alt=photos[index].querySelector('img').alt;
+    dialog.querySelector('span').textContent=(index+1)+' / '+photos.length+' · '+image.alt;
+  }
+  photos.forEach((photo,i)=>photo.addEventListener('click', event=>{
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    show(i);
+    dialog.showModal();
+  }));
+  close.onclick=()=>dialog.close();
+  previous.onclick=()=>show(index-1);
+  next.onclick=()=>show(index+1);
+  dialog.addEventListener('keydown',e=>{
+    if (e.key==='ArrowRight') next.click();
+    if (e.key==='ArrowLeft') previous.click();
+  });
+  image.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
+  image.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-startX;
+    if (Math.abs(dx)>50) show(index-Math.sign(dx));
+  });
+})();

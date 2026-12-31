@@ -84,15 +84,30 @@ function truck(){
  box(black,1.51,.36,0,1.33,.69,1.76,.15);
  box(0x517975,2.14,.36,0,.12,.62,1.49);
  box(cream,1.43,.91,0,1,.24,1.55);
- box(gold,2.17,-.48,0,.18,.24,1.78);
+
+ box(0x292c30,2.17,-.48,0,.18,.24,1.78);
+ box(0x121921,2.18,-.18,0,.12,.34,.92);
+ for(let i=0;i<4;i++)box(0xbcc5bf,2.25,-.29+.075*i,0,.025,.022,.87,.005);
+ box(cream,2.27,-.48,0,.025,.12,.48,.008);
+ box(cream,1.02,1.08,0,.54,.34,1.34);
+ for(let i=0;i<4;i++)box(black,1.3,.99+.055*i,0,.02,.025,1.1,.005);
+
  for(const side of [-1,1]){
+  box(black,1.88,.37,side*.89,.065,.61,.04);
+  box(0xa7c4c8,1.48,.36,side*.887,.67,.52,.02,.04);
+  box(black,1.99,.33,side*.98,.06,.06,.37);
+  box(black,1.99,.4,side*1.14,.16,.31,.12);
+  box(0xb0b7b5,1.11,-.105,side*.87,.23,.05,.045);
+  box(0xf79a28,2.19,-.21,side*.76,.08,.13,.1);
+  box(0xcd2929,-2.18,-.32,.8*side,.05,.16,.12);
+  for(const x of [-2.09,.64])box(0xbdbdb7,x,.35,.91*side,.048,1.74,.028);
   box(jade,-.72,-.29,.9*side,2.88,.24,.03);
   box(gold,-.72,-.1,.9*side,2.88,.06,.04);
   box(cream,2.17,-.22,.59*side,.09,.15,.39);
   for(const x of [-1.39,1.45]){
    disk(black,x,-.78,.79*side,.46,.35).rotation.x=Math.PI/2;
-   disk(cream,x,-.78,.97*side,.26,.04).rotation.x=Math.PI/2;
-   disk(jade,x,-.78,1*side,.13,.05).rotation.x=Math.PI/2
+   disk(0xa5aeac,x,-.78,.97*side,.26,.04).rotation.x=Math.PI/2;
+   disk(black,x,-.78,1*side,.13,.05).rotation.x=Math.PI/2; for(let i=0;i<8;i++)disk(black,x+.19*Math.cos(i*.785),-.78+.19*Math.sin(i*.785),side*.996,.028,.015).rotation.x=Math.PI/2;
   }
   const label=document.createElement('canvas');label.width=768;label.height=192;
   const ctx=label.getContext('2d');ctx.fillStyle='#143d35';ctx.font='bold 94px Arial';ctx.textAlign='center';ctx.fillText('AKDAĞ TAVUK',384,125);

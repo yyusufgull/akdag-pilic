@@ -33,7 +33,11 @@ test('belgeler tam boy görseller olarak açılır', () => {
 
 test('Google işletme yorumu ve yerel işletme verileri', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html,/id="galeri"|src="gallery\.js"/i);
+  assert.ok(html.includes('id="galeri"'));
+  assert.ok(html.includes('href="#galeri"'));
+  assert.equal((html.match(/class="photo"/g)||[]).length,4);
+  assert.ok(!html.includes('view-switch'));
+  assert.ok(fs.existsSync(path.join(root,'assets/magaza.png')));
   assert.ok(html.includes('href="https://g.page/r/CRQ-xql7Wqf7EBM/review"'));
   const business = JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
   assert.equal(business.telephone,'+905377914642');
@@ -47,4 +51,3 @@ test('iletişim ve sipariş bağlantıları güncel', () => {
   assert.match(html,/Marmara Zeytin İşletmeleri/);
   assert.doesNotMatch(html,/trendyol\.com|getir\.com|id="tarifler"/i);
 });
-

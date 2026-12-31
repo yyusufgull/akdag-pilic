@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 88">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 88">
 <defs><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#f1d994"/><stop offset=".48" stop-color="#bd9c59"/><stop offset="1" stop-color="#e4c783"/></linearGradient></defs>
 <circle cx="44" cy="44" r="40" fill="#34484b" stroke="url(#gold)" stroke-width="2.5"/>
 <circle cx="44" cy="44" r="35" fill="none" stroke="url(#gold)"/>
