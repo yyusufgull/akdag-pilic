@@ -34,7 +34,7 @@ function bake(g) {
     const geom=part.geometry.index?part.geometry.toNonIndexed():part.geometry;
     geom.applyMatrix4(part.matrix);
     const {position,normal}=geom.attributes;
-    xyz.push(...position.array);normals.push(...normal.array);
+    for(const v of position.array)xyz.push(v);for(const v of normal.array)normals.push(v);
     const c=part.material.color;
     for(let i=0;i<position.count;i++)rgb.push(c.r,c.g,c.b);
     g.remove(part);geom.dispose();part.geometry.dispose();
@@ -42,7 +42,9 @@ function bake(g) {
   const geom=new T.BufferGeometry();
   for(const [name,data] of [['position',xyz],['normal',normals],['color',rgb]])
     geom.setAttribute(name,new T.Float32BufferAttribute(data,3));
-  g.add(new T.Mesh(geom,enamel));
+  const mesh=new T.Mesh(geom,enamel);
+  mesh.castShadow=mesh.receiveShadow=true;
+  g.add(mesh);
 }
 function label(text,sub,color){
   const c=document.createElement('canvas');c.width=1024;c.height=256;
@@ -57,7 +59,33 @@ function panel(g,map,x,y,z,w,h,rx=0,ry=0){
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
   m.position.set(x,y,z);m.rotation.set(rx,ry,0);g.add(m);return m;
 }
-function crate(world,photos) {
+function tray(g,x,y,z,scale,type){
+  const pack=group(g,x,y,z);
+  pack.scale.setScalar(scale);
+  box(pack,0xa74618,0,0,0,.98,.13,2,.06);
+  box(pack,0xffad57,0,.068,0,1,.045,2.03,.022);
+  box(pack,0xf6dfbe,0,.095,0,.91,.02,1.93);
+  for(let i=0;i<4;i++){
+    const sign=i%2?1:-1;
+    const piece=group(pack,0,.21,(i-1.5)*.46);
+    piece.rotation.y=sign===1?.13:PI+.13;
+    const meat=new T.SphereGeometry(1,16,10),p=meat.attributes.position;
+    for(let j=0;j<p.count;j++){
+      const u=p.getX(j),v=p.getY(j),w=p.getZ(j);
+      const taper=type===0?1.1-.56*u:type===1?1-.22*u:1-.36*Math.cos(u*4);
+      p.setXYZ(j,.406*u,.124*v*taper+.026*u*u,.177*w*taper+.039*Math.sin(u*3));
+    }
+    meat.computeVertexNormals();
+    solid(piece,meat,[0xeaa585,0xbf5323,0xe18d55][type],0,0,0);
+    if(!type)solid(piece,new T.SphereGeometry(.073,8,6),0xffe1b2,.366,.024,0);
+    else for(let k=0;k<6;k++)box(piece,k%2?0x713517:0x4b5421,(k-3)*.068,.118,.05*Math.sin(k),.024,.013,.044).rotation.y=k;
+    piece.updateMatrix();
+    for(const m of [...piece.children]){m.applyMatrix4(piece.matrix);pack.add(m)}
+    piece.removeFromParent();
+  }
+  return pack;
+}
+function crate(world) {
   const body=group(world), lid=group(body,0,.816,-1.295);
   body.scale.setScalar(.335);
   box(body,green,0,-.8,0,3.58,.22,2.56,.06);
@@ -92,16 +120,24 @@ function crate(world,photos) {
   panel(lid,label('0 °C   —   +4 °C','S O Ğ U K   Z İ N C İ R','#f1dfb3'),0,-.09,1.3,1.9,.5,PI/2);
 
   for(let i=0;i<3;i++){
-    photos[i].repeat.set(.68,.41);
-    photos[i].offset.set(.16,.065);
-    const x=(i-1)*1.055;
-    box(body,0xd9843d,x,.49,0,1.03,.34,2.09,.07);
-    panel(body,photos[i],x,.662,0,.97,1.99,-PI/2);
+    const pack=tray(body,(i-1)*1.055,.405,0,1,i);
+    pack.updateMatrix();
+    for(const m of [...pack.children]){m.applyMatrix4(pack.matrix);body.add(m)}
+    pack.removeFromParent();
   }
   for(let i=0;i<6;i++){
     const x=-1.4+i*.56;
     box(lid,iron,x,-.079,.245,.06,.006,.06);
     box(lid,iron,x,-.079,2.33,.06,.006,.06);
+  }
+  for(const side of [-1,1]){
+    for(let j=0;j<4;j++){
+      const x=side*(1.39+j*.068);
+      box(body,rim,x,-.08,1.295,.033,1.29,.043,.01);
+    }
+    for(const y of [-.64,.39])box(body,rim,0,y,side*1.294,2.74,.037,.025);
+    for(const y of [.315,.51,.73])axle(body,rubber,side*1.18,y,1.441,.023,.02,10);
+    for(let i=0;i<10;i++)box(lid,0x173b32,side*(.15+.14*i),.312,.284,.056,.023,.114,.01);
   }
   bake(body);bake(lid);return {body,lid};
 }
@@ -138,6 +174,11 @@ function van(world){
         const a=i*PI/4;
         axle(wheel,rubber,.196*Math.cos(a),.196*Math.sin(a),.179*side,.039,.012,8);
         axle(wheel,iron,.091*Math.cos(a),.091*Math.sin(a),.215*side,.016,.012,6);
+      }
+      for(const z of [-.092,-.031,.031,.092])axle(wheel,0x222328,0,0,z,.439,.048,32);
+      for(let k=0;k<24;k++){
+        const a=k*PI/12;
+        box(wheel,0x212326,.43*Math.cos(a),.43*Math.sin(a),0,.018,.058,.272).rotation.z=a;
       }
       bake(wheel);wheels.push(wheel);
     }
@@ -176,12 +217,37 @@ function van(world){
     box(truck,0xff9a29,2.285,-.204,.853*s,.078,.14,.04);
     box(truck,iron,-.145,-.79,s*.717,1.06,.31,.31,.045);
   }
+  for(const side of [-1,1]){
+    for(const x of [-2.31,.79])for(let j=0;j<9;j++)axle(truck,0x464e52,x,-.26+j*.212,side*.966,.012,.018,6);
+    for(let j=0;j<8;j++)box(truck,j%2?0xeeb64b:0xeee8cc,-2.13+.386*j,-.366,side*.951,.33,.034,.014);
+    for(const x of [-.59,.18])box(truck,0x565b5b,x,-.78,.88*side,.064,.302,.02);
+    box(truck,rubber,1.88,-.043,side*.915,.014,.45,.009);
+    box(truck,iron,1.21,.126,side*.939,.117,.025,.014);
+    box(truck,0x242528,2.214,.283,side*.38,.027,.024,.71).rotation.x=.13;
+    box(truck,0x26282a,2.224,.231,side*.29,.023,.021,.35).rotation.x=-.34;
+    box(truck,0x151d20,2.306,-.449,side*.706,.23,.128,.202,.035);
+    box(truck,0xd9e2ea,2.427,-.449,side*.706,.022,.064,.124);
+    box(truck,0x36393b,-2.38,-.85,side*.62,.098,.091,.073);
+  }
+  box(truck,iron,-2.39,-.922,0,.081,.085,1.75);
   bake(truck);
+  const glazing=new T.ShaderMaterial({
+    vertexShader:'varying vec3 ray;void main(){vec4 w=modelMatrix*vec4(position,1.);ray=reflect(normalize(w.xyz-cameraPosition),normalize(mat3(modelMatrix)*normal));gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`varying vec3 ray;void main(){
+      vec3 r=normalize(ray);
+      float hills=.08+.065*sin(r.x*15.)+.023*cos(r.z*37.);
+      float sky=smoothstep(hills-.025,hills+.01,r.y);
+      vec3 c=mix(vec3(.052,.092,.103),mix(vec3(.67,.53,.35),vec3(.16,.29,.395),smoothstep(.06,.35,r.y)),sky);
+      gl_FragColor=vec4(c*.78,1.);
+    }`
+  });
+  const wind=box(truck,glass,2.145,.641,0,.008,.765,1.56);
+  wind.rotation.z=.31;wind.material=glazing;
   for(const side of [-1,1]){
     const lamp=box(truck,0xffdb99,2.354,-.206,.69*side,.015,.1,.215);
     lamp.material=new T.MeshBasicMaterial({color:0xffe7bf});
     const glint=box(truck,0x344451,1.574,.65,side*.873,.646,.569,.01);
-    glint.material=new T.MeshPhongMaterial({color:0x263b49,shininess:100});
+    glint.material=glazing;
   }
   return {truck,wheels,doors};
 }
@@ -237,24 +303,35 @@ export async function start(stage){
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(34,1,.045,55);
   const loader=new T.TextureLoader();
-  const photos=await Promise.all(['Dejb3GeNFBQ.jpg','DejbfiBtG-o.jpg','DejbB_CtPCa.jpg','magaza.png','roast-sm.webp'].map(async name=>{
-    const tex=await loader.loadAsync('assets/'+name);tex.colorSpace=T.SRGBColorSpace;return tex;
+  const roast=await loader.loadAsync('assets/roast-sm.webp');
+  roast.colorSpace=T.SRGBColorSpace;
+  // Direction-based sky: no panorama seam or flat image behind the road.
+  const sky=new T.Mesh(new T.SphereGeometry(46,48,24),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 ray;
+    void main(){
+      vec3 d=normalize(ray);
+      float glow=max(dot(d,normalize(vec3(.63,.16,-.76))),0.);
+      vec3 c=mix(vec3(.77,.55,.38),vec3(.13,.28,.49),smoothstep(.0,.28,d.y));
+      c=mix(c,vec3(.012,.035,.1),smoothstep(.22,.84,d.y));
+      c+=vec3(.8,.4,.14)*pow(glow,22.)+vec3(1.)*smoothstep(.9992,.9999,glow);
+      gl_FragColor=vec4(c,1.);
+    }`
   }));
-  const env=await loader.loadAsync('assets/hills1728.webp');
-  env.colorSpace=T.SRGBColorSpace;
-  const sky=new T.Mesh(new T.SphereGeometry(43,40,24),new T.MeshBasicMaterial({map:env,side:T.BackSide,fog:false}));
-  sky.rotation.y=-2.2;scene.add(sky);
-  const reflection=env.clone();
-  reflection.mapping=T.EquirectangularReflectionMapping;
-  reflection.needsUpdate=true;
-  const {body,lid}=crate(scene,photos);
-  const {truck,wheels,doors}=van(scene);
-  truck.children.forEach(mesh=>{
-    if(mesh.material?.color?.getHex()===0x263b49){
-      mesh.material.envMap=reflection;mesh.material.reflectivity=.68;
-      mesh.material.combine=T.MixOperation;mesh.material.needsUpdate=true;
+  sky.renderOrder=-10;scene.add(sky);
+  for(let ring=0;ring<3;ring++){
+    const geo=new T.CylinderGeometry(36-ring*5,36-ring*5,1,160,1,true);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const a=Math.atan2(pos.getX(i),pos.getZ(i));
+      pos.setY(i,pos.getY(i)<0?-7:4.7-ring*1.72+1.2*Math.sin(5*a+ring)+.54*Math.sin(13*a)+.22*Math.cos(37*a+ring));
     }
-  });
+    const ridge=new T.Mesh(geo,new T.MeshBasicMaterial({color:[0x606477,0x394953,0x23393a][ring],side:T.DoubleSide,fog:false}));
+    sky.add(ridge);
+  }
+  const {body,lid}=crate(scene);
+  const {truck,wheels,doors}=van(scene);
   const street=group(scene);
   const ground=-1.283;
   // Road markings, bollards and shop are fixed in world space.
@@ -267,6 +344,17 @@ export async function start(stage){
   asphalt.wrapS=asphalt.wrapT=T.RepeatWrapping;
   asphalt.repeat.set(25,2);asphalt.generateMipmaps=true;
   asphalt.minFilter=T.LinearMipmapLinearFilter;asphalt.magFilter=T.LinearFilter;asphalt.needsUpdate=true;
+  const grain=asphalt.clone();
+  grain.repeat.set(1,1);grain.colorSpace=T.NoColorSpace;grain.needsUpdate=true;
+  enamel.onBeforeCompile=shader=>{
+    shader.uniforms.grain={value:grain};
+    shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;');
+    shader.fragmentShader='uniform sampler2D grain; varying vec3 localP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float n=texture2D(grain,localP.xy+localP.z*vec2(.53,.86)).r-.15;
+      diffuseColor.rgb*=1.+n*.92;
+      diffuseColor.rgb*=.89+.11*smoothstep(-.8,.8,localP.y);
+    `);
+  };
   const road=new T.Mesh(new T.PlaneGeometry(100,8),new T.MeshPhongMaterial({map:asphalt,shininess:8,specular:0x12151a}));
   road.rotation.x=-PI/2;road.position.set(8,ground,0);street.add(road);
   box(street,0x1b241f,8,ground-.125,0,100,.2,65);
@@ -283,17 +371,60 @@ export async function start(stage){
     box(street,0xffb74a,i*1.52-10,-.804,-3.625,.073,.09,.073);
   }
   box(street,iron,1.1,-.934,-3.63,23,.114,.07);
+  for(let j=0;j<68;j++){
+    const x=-15+j*.72,z=-10.2-3.3*(1+Math.sin(j*73.3));
+    const h=.79+.49*Math.cos(j*57.12);
+    box(street,0x453b29,x,-.93,z,.084,1,.084);
+    for(let k=0;k<4;k++){
+      const crown=new T.IcosahedronGeometry(h*.65,1);
+      const pts=crown.attributes.position;
+      for(let l=0;l<pts.count;l++){
+        const a=pts.getX(l),b=pts.getY(l),c=pts.getZ(l);
+        const r=1+.17*Math.sin(a*54+b*12+c*50);
+        pts.setXYZ(l,a*r,b*r*.76,c*r);
+      }
+      solid(street,crown,[0x263e2d,0x27372e,0x394633][(k+j)%3],x+.43*Math.cos(k*2),h*.46-.75+k*.093,z+.37*Math.sin(k*2));
+    }
+  }
   bake(street);
   const shop=group(scene,18,0,-4);
-  box(shop,0x2f3936,0,.607,-.15,3.02,3.82,.25,.04);
-  panel(shop,photos[3],0,.62,.01,2.83,3.78);
+  // Recessed butcher shop, chilled display and framed entrance.
+  box(shop,0x46342a,0,.42,-1.26,3.1,3.58,.12);
+  box(shop,0x13372f,0,1.99,0,3.23,1.08,.32,.035);
+  panel(shop,label('AKDAĞ TAVUK','T A N Z İ M   S A T I Ş   N O K T A S I','#ffdb91'),0,2,.174,2.87,.86);
+  for(const y of [1.48,2.49])box(shop,brass,0,y,.18,3.24,.04,.043);
+  box(shop,0x172326,0,1.39,.08,3.31,.116,.85);
+  box(shop,ivory,0,-1.23,-.45,3,.084,1.63);
+  for(const x of [-1.39,.32,1.39])box(shop,0x202b2a,x,.09,.1,.092,2.65,.14);
+  for(let i=0;i<9;i++)box(shop,0x866241,-1.33+i*.33,.126,-1.18,.048,2.64,.075);
+  for(const y of [.19,.81,1.24]){
+    box(shop,0x785038,0,y,-.9,2.84,.06,.52);
+    for(let i=0;i<7;i++)box(shop,i%2?green:0xa05832,-1.19+i*.39,y+.14,-.81,.3,.21,.24,.018);
+  }
+  box(shop,0x19392e,-.54,-.84,-.22,1.7,.8,.88,.04);
+  for(let i=0;i<3;i++){
+    const pack=tray(shop,-1.06+i*.51,-.41,-.17,.455,i);
+    pack.rotation.x=.23;bake(pack);
+  }
+  for(const y of [-.46,.04])box(shop,iron,-.54,y,.25,1.73,.044,.055);
+  box(shop,iron,.54,-.23,.23,.042,.52,.055);
+  for(const y of [-1.16,.98])box(shop,iron,.85,y,.115,1.02,.046,.04);
+  const windowMat=new T.MeshBasicMaterial({color:0x8ac3d5,transparent:true,opacity:.16,depthWrite:false});
+  for(const [x,y,w,h] of [[.85,.1,1,2.48],[-.54,-.2,1.67,.46]]){
+    const pane=new T.Mesh(new T.PlaneGeometry(w,h),windowMat);pane.position.set(x,y,.283);shop.add(pane);
+  }
+  for(const y of [.064,1.318]){
+    const strip=box(shop,ivory,-.54,y,.24,1.68,.032,.1);
+    strip.material=new T.MeshBasicMaterial({color:0xffe1a0});
+  }
   for(const side of [-1,1]){
     box(shop,brass,1.46*side,.615,.02,.035,3.81,.064);
     box(shop,0x353531,side*3.54,.338,-.33,4,3.28,.48);
     for(let i=0;i<12;i++)box(shop,0x655441,side*(1.66+i*.29),.279,-.06,.058,3.12,.06);
   }
-  bake(shop);
-  const table=dinnerTable(scene,photos[4]);
+  const panes=shop.children.filter(m=>m.material===windowMat||m.material?.isMeshBasicMaterial);
+  panes.forEach(m=>shop.remove(m));bake(shop);shop.add(...panes);
+  const table=dinnerTable(scene,roast);
   const loading=group(scene,-3.52,-.365,0);
   box(loading,0x293c3b,0,-.115,0,2.26,.197,1.94,.04);
   box(loading,0x414e4c,0,-.031,0,2.26,.062,1.96,.016);
@@ -305,6 +436,11 @@ export async function start(stage){
   const key=new T.DirectionalLight(0xffe0b2,2.05);key.position.set(3,6,4);scene.add(key);
   const edge=new T.DirectionalLight(0xffca86,2.4);edge.position.set(-4,2,-3);scene.add(edge);
   scene.fog=new T.FogExp2(0x15212f,.019);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  key.castShadow=true;key.shadow.mapSize.set(512,512);
+  key.shadow.normalBias=.009;key.shadow.bias=-.00035;
+  scene.add(key.target);road.receiveShadow=true;
   const eye=new T.Vector3(), focus=new T.Vector3();
   let width,height,mobile,scale=1,previous=-1,slow=0,prevTime=0;
   function size(){
@@ -372,6 +508,11 @@ export async function start(stage){
     sky.position.copy(camera.position);
     key.intensity=2.05+.45*open+.6*dinner;
     edge.intensity=2.4+1.5*pull-1.4*arrival;
+    const range=blend(1.55,5,pull)-2*dinner;
+    key.shadow.camera.left=key.shadow.camera.bottom=-range;
+    key.shadow.camera.right=key.shadow.camera.top=range;
+    key.shadow.camera.updateProjectionMatrix();
+    key.target.position.copy(focus);key.position.copy(focus).add(new T.Vector3(-3,6,4));
     renderer.render(scene,camera);
     return true;
   }
