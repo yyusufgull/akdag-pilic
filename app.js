@@ -43,8 +43,8 @@ document.querySelectorAll('.collection').forEach(section => {
   const output = tools.querySelector('output');
   const expand = section.querySelector('.expand');
   const dialog = section.querySelector('dialog');
-  const [close,back,forward] = dialog.querySelectorAll('button');
-  const image = dialog.querySelector('img');
+  const [close,back,forward] = dialog?.querySelectorAll('button') ?? [];
+  const image = dialog?.querySelector('img');
   const filters = [...section.querySelectorAll('.filters button')];
   let items = cards, current = 0, step = 1, page = 1;
   // Keep native touch scrolling. The fractional position avoids rounding away slow frames.
@@ -59,7 +59,7 @@ document.querySelectorAll('.collection').forEach(section => {
   function advance(now) {
     const elapsed = Math.min(50,now-last);
     last=now;
-    position += direction * elapsed * 0.033;
+    position += direction * elapsed * (dialog ? 0.033 : 0.022);
     if (position>=limit || position<=0) {
       position=Math.min(limit,Math.max(0,position));
       direction=position===0 ? 1 : -1;
@@ -73,7 +73,7 @@ document.querySelectorAll('.collection').forEach(section => {
     if(frame) cancelAnimationFrame(frame);
     frame=0;
     if(!visible || paused || hovered || touching || delay || reduced.matches ||
-       !limit || document.hidden || dialog.open || rail.classList.contains('grid') ||
+       !limit || document.hidden || dialog?.open || rail.classList.contains('grid') ||
        rail.querySelector(':focus-visible')) return;
     position=rail.scrollLeft;
     last=performance.now();
@@ -111,7 +111,7 @@ document.querySelectorAll('.collection').forEach(section => {
   rail.addEventListener('focusout',()=>queueMicrotask(sync));
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',measure);
-  dialog.addEventListener('close',manual);
+  dialog?.addEventListener('close',manual);
 
   function update() {
     const start = Math.max(0,Math.round(rail.scrollLeft / step));
@@ -136,6 +136,36 @@ document.querySelectorAll('.collection').forEach(section => {
   rail.addEventListener('scroll',update,{passive:true});
   prev.onclick = () => {manual();rail.scrollBy({left:-step*page})};
   next.onclick = () => {manual();rail.scrollBy({left:step*page})};
+  if(section.id==='yorumlar'){
+    const load = new IntersectionObserver(async ([entry])=>{
+      if(!entry.isIntersecting) return;
+      load.disconnect();
+      try {
+        const response=await fetch('/api/reviews',{signal:AbortSignal.timeout(8000)});
+        if(!response.ok) return;
+        const data=await response.json();
+        const reviews=data.filter(r=>r.author && r.text && Number.isInteger(r.rating) && r.rating>=1 && r.rating<=5);
+        if(!reviews.length) return;
+        items=reviews.map(r=>{
+          const card=cards[0].cloneNode(true);
+          const author=document.createElement(r.uri?.startsWith('https://')?'a':'span');
+          if(author.tagName==='A') author.href=r.uri;
+          author.textContent=r.author;
+          card.querySelector('figcaption').replaceChildren(author);
+          const stars=card.querySelector(':scope > span');
+          stars.textContent='★'.repeat(r.rating)+'☆'.repeat(5-r.rating);
+          stars.setAttribute('aria-label','5 üzerinden '+r.rating+' yıldız');
+          card.querySelector('blockquote').textContent='“'+r.text+'”';
+          return card;
+        });
+        rail.replaceChildren(...items);
+        tools.querySelector('small').textContent='En alakalı yorumlar';
+        measure();
+      } catch { /* Keep the original excerpts when offline or unconfigured. */ }
+    },{rootMargin:'450px'});
+    load.observe(section);
+    return;
+  }
   const picker = document.createElement('select');
   if(filters.length){
     picker.className='category-picker';

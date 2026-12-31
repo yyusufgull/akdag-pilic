@@ -63,3 +63,24 @@ html:not(.js) :is(.filters,.rail-head,.rail-tools){display:none}
   .rail-head output{font-size:12px;margin-right:2px}
   .rail-head{justify-content:space-between}
 }
+
+.review-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.review-source{font:500 16px Arial,sans-serif;color:white}
+#review-title{margin:12px 0 0;font-size:clamp(34px,5vw,68px)}
+#yorumlar .rail-tools{margin-top:28px}
+#yorumlar small{margin-right:auto;color:#bac6d2;font-size:14px}
+#yorumlar figure{margin:0;flex:0 0 39%;min-width:0;background:linear-gradient(135deg,#213347,#182535);border:1px solid #ffffff1f;border-radius:18px;padding:clamp(22px,3vw,40px);overflow-wrap:anywhere;scroll-snap-align:start}
+#yorumlar figcaption{font-weight:700;font-size:17px}
+#yorumlar figure>span{display:block;color:var(--gold);letter-spacing:3px;margin-top:6px}
+#yorumlar blockquote{margin:24px 0 0;font-size:clamp(20px,2vw,28px);line-height:1.35;letter-spacing:-.03em;max-height:9.45em;overflow:auto}
+#yorumlar a:hover{text-decoration:underline}
+@media(max-width:760px){
+  #yorumlar figure{flex-basis:88%}
+  #yorumlar .rail-tools{flex-wrap:wrap}
+  #yorumlar small{flex-basis:100%}
+}
+#yorumlar figure{height:auto;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px}
+#yorumlar figcaption{position:static;width:auto;padding:0;margin-right:auto;letter-spacing:0;text-align:left;color:inherit;background:none}
+#yorumlar figure>span{margin:0}
+#yorumlar blockquote{flex-basis:100%;margin-top:14px}
+@media(max-width:760px){#yorumlar small{flex-basis:auto;font-size:12px}#yorumlar figure>span{letter-spacing:1px}}
