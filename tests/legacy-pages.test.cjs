@@ -48,7 +48,8 @@ test('Google işletme yorumu ve yerel işletme verileri', () => {
 test('iletişim ve sipariş bağlantıları güncel', () => {
   const html = read('index.html');
   assert.match(html,/\+90 537 791 46 42/);
-  assert.match(html,/Arapzade Mahallesi/);
+  assert.match(html,/Osmanbey Caddesi/);
+  assert.doesNotMatch(html,/Arapzade|Çeltikçi|orhangaziakdagtavukculuk/i);
   assert.match(html,/Marmara Zeytin İşletmeleri/);
   assert.doesNotMatch(html,/trendyol\.com|getir\.com|id="tarifler"/i);
 });
