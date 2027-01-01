@@ -174,12 +174,39 @@ document.querySelectorAll('.collection').forEach(section => {
     if(section.id==='belgeler') dialog.querySelector('a').href=item.href;
     let caption=thumb.alt;
     if(expand){
-      dialog.querySelector('h3').textContent=thumb.alt;
+      dialog.querySelector('h3').textContent=item.querySelector('h3').textContent;
+      dialog.querySelector('.description').textContent=item.querySelector('p').textContent;
+      dialog.querySelector('.copy-link').textContent='Ürün bağlantısını kopyala';
       dialog.querySelector('a').href=item.href;
       caption=[item.dataset.group,item.querySelector('small')?.textContent].filter(Boolean).join(' · ');
     }
     dialog.querySelector('span').textContent=(current+1)+' / '+items.length+' · '+caption;
     back.disabled=forward.disabled=items.length===1;
+  }
+  if(expand){
+    const openProduct=()=>{
+      const card=cards.find(c=>'#'+c.id===location.hash);
+      if(!card) return;
+      if(card.hidden) filters[0].click();
+      show(items.indexOf(card));
+      if(!dialog.open) dialog.showModal();
+      sync();
+    };
+    window.addEventListener('hashchange',openProduct);
+    openProduct();
+    dialog.querySelector('.copy-link').onclick=async e=>{
+      const link=new URL(location.href);
+      link.hash=items[current].id;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        e.target.textContent='Bağlantı kopyalandı';
+      } catch {
+        window.prompt('Ürün bağlantısı',link.href);
+      }
+    };
+    dialog.addEventListener('close',()=>{
+      if(cards.some(c=>'#'+c.id===location.hash)) history.replaceState(null,'','#urunler');
+    });
   }
   cards.forEach(card=>card.addEventListener('click',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey) return;
