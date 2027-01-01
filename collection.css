@@ -106,3 +106,11 @@ html:not(.js) :is(.filters,.rail-head,.rail-tools){display:none}
   #yorumlar .rail-tools{flex-wrap:wrap}
   #yorumlar .rail-tools small{flex-basis:100%;font-size:12px}
 }
+.certificate-card{flex:0 0 calc((100% - 3 * var(--gap))/4);min-width:0;background:#1b2839;border-radius:15px;overflow:hidden;padding:14px;scroll-snap-align:start}
+.certificate-card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#101b28;border-radius:6px}
+.certificate-card small{display:block;color:var(--gold);margin:16px 0 5px}
+.certificate-card strong{display:block;font-size:18px;line-height:1.3;margin-bottom:6px}
+#belgeler dialog a{display:block;color:var(--gold);font-size:14px;line-height:36px}
+#belgeler dialog img{height:65svh}
+@media(max-width:950px){.certificate-card{flex-basis:calc((100% - var(--gap))/2)}}
+@media(max-width:560px){.certificate-card{flex-basis:78%}}

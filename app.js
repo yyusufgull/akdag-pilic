@@ -171,6 +171,7 @@ document.querySelectorAll('.collection').forEach(section => {
     const item=items[current], thumb=item.querySelector('img');
     image.src=expand?thumb.src:item.href;
     image.alt=thumb.alt;
+    if(section.id==='belgeler') dialog.querySelector('a').href=item.href;
     let caption=thumb.alt;
     if(expand){
       dialog.querySelector('h3').textContent=thumb.alt;

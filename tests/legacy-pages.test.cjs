@@ -6,7 +6,7 @@ const root = path.join(__dirname,'..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 
 test('canonical adresleri ve favicon dosyaları tüm sayfalarda güncel', () => {
-  for (const [file, suffix] of [['index.html',''],['belgeler.html','belgeler.html']]) {
+  for (const [file, suffix] of [['index.html','']]) {
     const html = read(file);
     assert.ok(html.includes('rel="canonical" href="https://akdagtavuk.com/'+suffix+'"'));
     assert.ok(html.includes('href="favicon.ico"'));
@@ -22,10 +22,12 @@ test('ürün kataloğunda görseldeki çeşitler ve kemik bulunur', () => {
   for (const product of ['Tavuk Ciğeri','Taşlık Kıyma','Derisiz Baget','Piliç Topkapı','Bonfile Kıyma','Tavuk Burger','Kemik']) assert.ok(html.includes(product));
 });
 test('belgeler tam boy görseller olarak açılır', () => {
-  const html = read('belgeler.html');
+  const html = read('index.html').split('id="belgeler"')[1].split('</section>')[0];
   assert.equal((html.match(/class="certificate-card"/g) || []).length,8);
   assert.doesNotMatch(html,/\.pdf|<iframe/i);
-  const images = [...html.matchAll(/<a href="(assets\/certificates\/[^\"]+\.jpg)"[^>]*><img src="\1"/g)];
+  const images = [...html.matchAll(/href="(assets\/certificates\/[^"]+\.jpg)"><img src="([^"]+\.webp)"/g)];
+  for(const [,original,preview] of images) assert.equal(preview,original.replace('.jpg','.webp'));
+  for(const [,,file] of images) assert.ok(fs.existsSync(path.join(root,file)));
   assert.equal(images.length,8);
   for (const [,file] of images) assert.ok(fs.existsSync(path.join(root,file)));
   assert.match(html,/ISO 22000:2018/);
@@ -58,10 +60,10 @@ test('Ana sayfa katalogdaki her ürünü ve bağlantısını içeriyor',()=>{
   const html=read('index.html');
   const cards=[...html.matchAll(/class="cut" data-group="([^"]+)" href="([^"]+)"><img [^>]*src="([^"]+)"[^>]*>.*?<h3>(.*?)<\/h3>/g)];
   assert.equal(cards.length,28);
-  const catalog = [...read('build-legacy-pages.cjs').split('const records')[0].matchAll(/\['([^']+)','([^']+)'/g)];
+  const catalog = require('./products.cjs');
   assert.equal(catalog.length,28);
   for(const [,category,url,image,title] of cards){
-    const index=catalog.findIndex(([,name,group])=>name===title && group===category);
+    const index=catalog.findIndex(([name,group])=>name===title && group===category);
     assert.ok(index>=0,title);
     assert.equal(image,'assets/catalog/'+(index+1)+'.webp');
     assert.ok(url.startsWith('https://wa.me/905377914642?text='));

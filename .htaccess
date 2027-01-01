@@ -1,1 +1,6 @@
 AddType text/javascript .mjs
+
+# Keep old bookmarks pointing to the corresponding homepage sections.
+RewriteEngine On
+RewriteRule ^belgeler\.html$ /#belgeler [R=301,L,NE,QSD]
+RewriteRule ^urunler\.html$ /#urunler [R=301,L,NE,QSD]
