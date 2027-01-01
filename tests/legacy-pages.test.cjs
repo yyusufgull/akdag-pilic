@@ -6,7 +6,7 @@ const root = path.join(__dirname,'..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 
 test('canonical adresleri ve favicon dosyaları tüm sayfalarda güncel', () => {
-  for (const [file, suffix] of [['index.html',''],['urunler.html','urunler.html'],['belgeler.html','belgeler.html']]) {
+  for (const [file, suffix] of [['index.html',''],['belgeler.html','belgeler.html']]) {
     const html = read(file);
     assert.ok(html.includes('rel="canonical" href="https://akdagtavuk.com/'+suffix+'"'));
     assert.ok(html.includes('href="favicon.ico"'));
@@ -17,8 +17,8 @@ test('canonical adresleri ve favicon dosyaları tüm sayfalarda güncel', () => 
   }
 });
 test('ürün kataloğunda görseldeki çeşitler ve kemik bulunur', () => {
-  const html = read('urunler.html');
-  assert.equal((html.match(/class="catalog-card"/g) || []).length,28);
+  const html = read('index.html');
+  assert.equal((html.match(/class="cut"/g) || []).length,28);
   for (const product of ['Tavuk Ciğeri','Taşlık Kıyma','Derisiz Baget','Piliç Topkapı','Bonfile Kıyma','Tavuk Burger','Kemik']) assert.ok(html.includes(product));
 });
 test('belgeler tam boy görseller olarak açılır', () => {
@@ -58,10 +58,14 @@ test('Ana sayfa katalogdaki her ürünü ve bağlantısını içeriyor',()=>{
   const html=read('index.html');
   const cards=[...html.matchAll(/class="cut" data-group="([^"]+)" href="([^"]+)"><img [^>]*src="([^"]+)"[^>]*>.*?<h3>(.*?)<\/h3>/g)];
   assert.equal(cards.length,28);
-  const catalog=read('urunler.html');
+  const catalog = [...read('build-legacy-pages.cjs').split('const records')[0].matchAll(/\['([^']+)','([^']+)'/g)];
+  assert.equal(catalog.length,28);
   for(const [,category,url,image,title] of cards){
-    assert.ok(catalog.includes('data-category="'+category+'"'));
-    assert.ok(catalog.split('</article>').some(card=>card.includes('<h2>'+title+'</h2>') && card.includes('href="'+url+'"') && card.includes('data-category="'+category+'"')));
+    const index=catalog.findIndex(([,name,group])=>name===title && group===category);
+    assert.ok(index>=0,title);
+    assert.equal(image,'assets/catalog/'+(index+1)+'.webp');
+    assert.ok(url.startsWith('https://wa.me/905377914642?text='));
+    assert.ok(new URL(url).searchParams.get('text').includes(title));
     assert.ok(fs.existsSync(path.join(root,image)));
   }
   assert.equal(new Set(cards.map(c=>c[4])).size,28);
